@@ -402,3 +402,10 @@ test("keyboard copy controls write only displayed reference text, pin or hash an
   assert.equal(selected, value);
   assert.match(status.textContent, /Ctrl\+C/);
 });
+
+test("not_accepted suggests retrying when retryable is true", () => {
+  const row = [...snapshot("agent").elements()]
+    .find(node => node.className === "api-row rule" && node.children[0].textContent === "not_accepted");
+  assert.match(row.children[1].textContent, /retry the same request.*before.*expires.*retryable.*true/i);
+  assert.doesNotMatch(row.children[1].textContent, /\bstop\b/i);
+});

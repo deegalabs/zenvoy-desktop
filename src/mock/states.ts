@@ -44,7 +44,7 @@ export const exampleResponse = {
 } as const;
 
 export const apiErrors = [
-  ["not_accepted", "Stop. Ask the operator to check delivery before requesting the page again."],
+  ["not_accepted", "Retry the same request before the payment expires if retryable is true. Otherwise, ask the operator to check delivery."],
   ["fetch_failed", "A payment may already have been sent. Check the original request first."],
   ["busy", "Wait. Keep one request in flight."],
   ["too_many_requests", "Back off. Avoid a retry loop."],
