@@ -4,6 +4,8 @@ A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can
 
 This preview runs entirely on sample testnet data. It never contacts a daemon, reads a wallet, executes a command or moves funds. It has no credential prompt. The request URL, address, policy hash, ledger, balances, service states and terminal examples are fixtures.
 
+The pause button, payment history and policy view are a mock of a planned operator channel. The daemon does not yet provide this channel.
+
 ## Explore the mock
 
 - Start at **Overview**. Open **Payments** for the full list or choose **View refusal** or **View payment** in Recent requests. **Policy & checks** shows the running policy fixture and its hash.
