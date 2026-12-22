@@ -84,8 +84,16 @@ test("deployment requirements and first run show no invented observations", () =
   assert.equal(view.textContent.match(/Not checked/g)?.length, 4);
   assert.match(view.textContent, /sudo \/usr\/local\/bin\/zenvoyd doctor/);
   assert.match(view.textContent, /Run as root.*absolute path.*example.*exit code is 0/);
-  assert.doesNotMatch(view.textContent, /\bPass\b|Last run/);
-  assert.doesNotMatch(snapshot("setup").textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
+  // Adjacent elements run together in textContent, hiding word boundaries.
+  for (const screen of [view, snapshot("setup")]) {
+    for (const node of screen.elements()) {
+      for (const child of node.children) {
+        if (typeof child === "string") {
+          assert.doesNotMatch(child, /\b(?:Done|Now|Next|Pass|Passed|Last run|Step \d+ of)\b/i);
+        }
+      }
+    }
+  }
 });
 
 test("a payment detail cannot submit or repeat a payment", () => {

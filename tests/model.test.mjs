@@ -31,9 +31,19 @@ test("only paid requests count towards the rolling budget", () => {
 });
 
 test("setup instructions and deployment requirements contain no observed results", () => {
-  assert.equal(setupSteps.length, 5);
-  assert.equal(deploymentChecks.length, 4);
-  for (const row of [...setupSteps, ...deploymentChecks]) assert.equal(row.length, 2);
+  assert.deepEqual(setupSteps, [
+    ["Separate the accounts", "Use native Linux and separate agent and service users. Give the agent no path to root. WSL is excluded."],
+    ["Back up the wallet", "Create the wallet and save the recovery words offline."],
+    ["Set the first rule", "Choose a seller and pin its address."],
+    ["Unlock and fund", "Unlock in the terminal and fund the wallet with test coins."],
+    ["Try a paid request", "Check a success and a refusal."],
+  ]);
+  assert.deepEqual(deploymentChecks, [
+    ["Native Linux host", "Exclude WSL."],
+    ["Separate OS accounts", "Use different agent and service users."],
+    ["No path to root", "Review privileges and Docker access."],
+    ["Service files", "Prevent the agent from modifying the policy or ledger."],
+  ]);
 });
 
 test("a fixed-reason pause stays pending until the mock confirms it", async t => {
