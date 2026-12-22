@@ -148,7 +148,7 @@ function allowedControls(status) {
       "#payments Review payment history", "#denied Inspect refusal", "#agent Agent API docs", ...directory],
     agent: [...sheet, "#setup Operator guide", ...directory],
     terminal: [...sheet, "#policy Deployment checks",
-      ...["init", "backup", "policy", "address", "run", "signal", "pause", "resume", "status", "ledger",
+      ...["init", "backup", "policy", "address", "run", "signal", "status", "pause", "resume", "ledger",
         "unlock", "resume", "policy", "backup", "unlock", "doctor", "send"].map(copy), ...directory],
     brand: [...sheet, ...directory],
     components: [...sheet, "#setup Continue", "#policy Check policy", "disabled button Pause",

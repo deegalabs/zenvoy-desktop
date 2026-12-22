@@ -34,10 +34,11 @@ export const walletSetup = [
 export const operations = [
   "# Stop new payments · Daemon running",
   commands.signal,
+  "# Daemon running or stopped · No ledger lock or passphrase required",
+  commands.status,
   "# Daemon stopped only · Choose one operation",
   commands.pause,
   commands.resume,
-  commands.status,
   commands.ledger,
 ];
 

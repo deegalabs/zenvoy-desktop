@@ -73,8 +73,9 @@ test("operator examples distinguish the running signal from stopped-only operati
   const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
   assert.deepEqual(operations, [
     "# Stop new payments · Daemon running", "kill -USR1 <zenvoyd pid>",
+    "# Daemon running or stopped · No ledger lock or passphrase required", `${service} status`,
     "# Daemon stopped only · Choose one operation", `${service} pause --reason "<why>"`,
-    `${service} resume`, `${service} status`, `${service} ledger verify`,
+    `${service} resume`, `${service} ledger verify`,
   ]);
   assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
     [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, "zenvoyd run"]);
