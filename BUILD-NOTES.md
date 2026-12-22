@@ -21,7 +21,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | V5AppPolicyChecks | **Running policy** shows the full testnet pin and a mock hash computed as SHA-256 of `JSON.stringify(policy)`. All four check results read **Not checked**. Doctor guidance shows the example absolute path and the condition for establishing isolation. |
 | V5AppDenied | The guard decision and ledger figures replace inferred internal checks. Operator advice and the agent’s exact message appear separately. |
 | V5AppPaused | The heading follows the service state. **Check status** opens Overview. Resume instructions require a stopped daemon and appear after confirmation. |
-| V5AppStates | The reference gallery links to the interactive timeout example and includes the signal for a running daemon. The policy refusal codes and shared message remain verbatim. |
+| V5AppStates | The reference gallery links to the interactive timeout example and includes the signal for a running daemon. The paused request has its own refusal message. |
 | V5Agent | The operator guide opens First run. The inert response JSON includes `retryable` and `owner_action`. |
 | V5Terminal | Terminal references distinguish running and stopped operations. Policy editing is described as a file edit followed by the check. Recovery words are available through the backup command in the terminal. The manual-send syntax is shown as code. Copy controls only copy displayed text. |
 | V5Brand | The artwork and palette use `#BD9AFF`. DM Sans and DM Mono are packaged locally. |
@@ -33,8 +33,8 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 
 | Finding | Result |
 | --- | --- |
-| B-1 | fixed. Running-daemon instructions use `kill -USR1 <zenvoyd pid>`. Pause by reason, resume, status and ledger verification are grouped under stopped-daemon operations. |
-| B-2 | fixed. Policy uses `policy.toml` and `zenvoyd policy-check`. Recovery words use `zenvoyd backup`. The testnet unlock command includes the service directory. Doctor uses an example absolute path under sudo. Manual send shows the full syntax as reference text. |
+| B-1 | fixed. Running-daemon instructions use `kill -USR1 <zenvoyd pid>`. Status works whether the daemon is running or stopped. Pause by reason, resume and ledger verification require a stopped daemon. |
+| B-2 | fixed. The service commands include the testnet directory, including `policy-check` for `policy.toml`, `backup` for recovery words and `unlock-service`. Doctor uses an example absolute path under sudo. Manual send shows the full syntax as reference text. |
 | B-3 | fixed. Regenerated `package-lock.json` from `https://registry.npmjs.org/`. All 15 resolved entries have SHA-512 integrity hashes. A clean `npm ci` passed. |
 | B-4 | fixed. The pause route shows **Spending active** before any request and only reports **Paused** after confirmation. |
 | B-5 | fixed. Removed the editable cap demonstration. |
@@ -94,10 +94,24 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | B11 | fixed. Hash navigation focuses the screen heading. |
 | B12 | fixed. Added a reduced-motion media rule. |
 
+## Round 5
+
+| Item | Status and evidence |
+| --- | --- |
+| 1 | Fixed. The control allowlist in `tests/screens.test.mjs` covers all 14 routes across active, pending, confirmed and timed-out states. A temporary **Raise cap** button failed the test. |
+| 2 | Fixed. `tests/model.test.mjs` checks the full `--dir /var/lib/zenvoy/testnet` prefix on all eight service commands and unlock. |
+| 3 | Fixed. The README identifies the pause button, payment history and policy view as a mock of a planned operator channel that the daemon does not yet provide. |
+| 4 | Fixed. Model and screen tests check the separate `paused` message from the daemon’s pre-request check in `flow.rs`. |
+| 5 | Fixed. The operations test places `status` before the stopped-only group and checks that it needs no ledger lock or passphrase. |
+| 6 | Fixed. Screen tests check all nine views with USR1 instructions for the requirement that root or the service account’s owner send the signal. |
+| 7 | Fixed. The agent screen test checks that `not_accepted` recommends retrying the same request before expiry when `retryable` is true. |
+| 8 | Fixed. Tests check all nine instruction rows and whole result labels. The source scan rejected bracket access to each of the five network APIs. A deliberate hang failed after five seconds. |
+| 9 | Verified. `cargo metadata --offline --locked --no-deps --format-version 1` passed in `src-tauri`. Native Tauri compilation was not run because `pkg-config` could not find WebKit2GTK 4.1. |
+
 ## Verification
 
 - After deleting `node_modules`, `npm ci` with Node.js 24.21.0 and npm 11.19.0 reported `added 5 packages, and audited 6 packages in 908ms` and `found 0 vulnerabilities`. The lockfile includes optional CLI binaries for other platforms, including Linux RISC-V in 2.11.5.
-- `npm test` passed all 20 tests. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
-- Earlier Rust formatting and offline locked Cargo manifest metadata checks passed.
+- `npm test` passed all 24 tests. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
+- Earlier Rust formatting checks passed. The Cargo check above covered manifest metadata only (`--no-deps`).
 - Firefox checked the emitted frontend at five viewport sizes from 320 to 1,320 CSS pixels wide, including 400×300 for the effective area of the minimum window at 200% zoom. Checks covered route overflow, badge visibility, keyboard navigation and copy, measured header offsets and in-place pause confirmation and timeout. The browser used fallback fonts.
-- Native Tauri compilation was skipped because the system WebKit2GTK libraries are missing. Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts remain unverified. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.
+- Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts remain unverified. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.
