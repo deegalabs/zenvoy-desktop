@@ -48,7 +48,7 @@ export function components() {
     inactive,
     div("rule"), div("label kicker", "Budget / rolling 24 hours"),
     div("split wrap", heading(zats(left) + " left"), span("mono small muted", zats(policy.daily) + " cap")), meter(),
-    div("split small muted wrap", span("", zats(spent) + " spent"), span("", "Each segment represents " + zats(segmentSize))));
+    div("split small muted wrap", span("", zats(spent) + " counted"), span("", "Each segment represents " + zats(segmentSize))));
   const loading = div("panel row", tile("loading"),
     div("", h("h3", "", "Reading the ledger"), p("Spending totals will appear after verification.", "small")));
   const feedback = div("stack gap-24", div("label kicker", "Status / text and shape"),
@@ -57,11 +57,11 @@ export function components() {
     div("split wrap", span("tag", icon("network", 16), "Testnet · Test coins"),
       span("tag solid", icon("warning", 16), "Mainnet · Opt-in · Real funds")),
     h("section", "panel stack gap-16",
-      div("split", tag("Refused"), span("mono small muted", requests[0].time + " UTC")), heading("Address mismatch"),
+      div("split", tag("Refused"), span("mono small muted", requests[0].time + " UTC")), heading("Payee mismatch"),
       p("The address from " + policy.site + " differs from the saved pin. Nothing was sent. Confirm the address with the seller independently."),
       div("", more("denied", "Review decision"))),
     loading, p("Announce progress politely. Reserve alerts for failures that require action.", "small muted"));
   return sheet("components",
-    title(screens.components, "Owner examples · Pair each status with text and a symbol. Show the network beside the action.",
+    title(screens.components, "Operator examples · Pair each status with text and a symbol. Show the network beside the action.",
       tag("Testnet"), true), div("grid examples", actions, feedback));
 }

@@ -1,7 +1,7 @@
 import { dial, icon, type Icon } from "./icons.ts";
 import { commands, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
 import {
-  deploymentChecks, left, number, pauseReason, policy, policyHash, requests,
+  budgetCharge, deploymentChecks, left, number, pauseReason, policy, policyHash, requests,
   screens, setupSteps, spent, walletBalance, zats,
 } from "./mock/model.ts";
 import { exampleResponse } from "./mock/states.ts";
@@ -25,11 +25,12 @@ export function overview(session: Session) {
   const budget = h("section", "panel stack budget",
     div("split", div("label kicker", "Available to spend"), span("muted small", "Rolling 24 hours")),
     div("amt", number(left) + " ", h("small", "", "zats left")), meter(),
-    div("split small muted", span("", zats(spent) + " spent"), span("", zats(policy.daily) + " cap")));
+    div("split small muted", span("", zats(spent) + " counted"), span("", zats(policy.daily) + " cap")),
+    div("split rule small", span("", "Per-call cap"), span("mono", zats(policy.perCall))),
+    p("Each payment counts its price plus a " + zats(policy.feeCeiling) + " fee ceiling.", "small muted"));
   const wallet = h("section", "panel stack wallet",
     div("split", label("Wallet balance"), icon("wallet", 24)),
-    div("", div("cap", zats(walletBalance)), p(walletBalance / 100_000_000 + " TAZ", "mono small muted")),
-    div("split rule small", span("", "Per-call cap"), span("mono", zats(policy.perCall))));
+    div("", div("cap", zats(walletBalance)), p(walletBalance / 100_000_000 + " TAZ", "mono small muted")));
   const ledger = table("Recent requests", ["Time · UTC", "Site", "Requested", "Decision", "Details"],
     requests.map(({ time, amount, decision, details }) => [
       span("mono small", time), policy.site, span("mono small", zats(amount)), tag(decision),
@@ -39,11 +40,11 @@ export function overview(session: Session) {
   return panel("overview", session,
     title(screens.overview, description, span("muted mono small", "Updated " + requests[0].time + " UTC")),
     div("grid balances", budget, wallet),
-    hint("refused", "Payment refused · Address mismatch",
+    hint("refused", "Payment refused · Payee mismatch",
       "The address from " + policy.site + " differs from the pin. Nothing was sent.",
       link("denied", "btn", "Review", icon("forward"))),
     div("split recent", heading("Recent requests"), more("states", "Request states")),
-    ledger, p("Pause blocks new requests. Approved payments can still complete. Resume in the owner terminal.", "small muted"));
+    ledger, p("Pause blocks new requests. Approved payments can still complete. Resume in the operator terminal.", "small muted"));
 }
 
 export function setup(session: Session) {
@@ -55,12 +56,12 @@ export function setup(session: Session) {
     p("Start with one allowlisted site. Ask the seller for the shielded address through a separate channel before you save the pin."),
     div("small", meta("Example site", policy.site), meta("Maximum per call", zats(policy.perCall)),
       meta("Rolling 24-hour cap", zats(policy.daily))),
-    div("push", link("terminal", "btn primary", icon("terminal"), "Review owner commands")));
+    div("push", link("terminal", "btn primary", icon("terminal"), "Review operator commands")));
   return panel("setup", session,
-    title(screens.setup, "Start with test coins. Complete each step in the owner terminal.", more("terminal", "Open setup guide")),
+    title(screens.setup, "Start with test coins. Complete each step in the operator terminal.", more("terminal", "Open setup guide")),
     div("grid instructions", instructions, example),
     hint("lock", "Keep secrets in the terminal",
-      "The panel never asks for your passphrase or recovery words. Only the owner can set wallet rules."));
+      "The panel never asks for your passphrase or recovery words. Only the operator can set wallet rules."));
 }
 
 function rule(name: string, value: string) {
@@ -69,11 +70,11 @@ function rule(name: string, value: string) {
 
 export function policyChecks(session: Session) {
   return panel("policy", session,
-    title(screens.policy, "Only the owner can change the rules in the terminal.", tag("Read only")),
+    title(screens.policy, "Edit policy.toml as the service user, then check it in the terminal.", tag("Read only")),
     h("section", "panel",
-      div("split", heading("Running policy"), more("terminal", "Owner commands")),
+      div("split", heading("Running policy"), more("terminal", "Operator commands")),
       div("grid rules", rule("Allowed site", policy.site), rule("Per-call cap", zats(policy.perCall)),
-        rule("Rolling 24 hours", zats(policy.daily))),
+        rule("Rolling 24 hours", zats(policy.daily)), rule("Fee ceiling", zats(policy.feeCeiling))),
       div("rule row pin", icon("pin", 24), address("Full testnet pin")),
       div("row hash", h("b", "", "Policy hash"), h("code", "address", policyHash))),
     div("split checks wrap", heading("Deployment checks"),
@@ -85,12 +86,13 @@ export function policyChecks(session: Session) {
       "Pause until you verify the agent cannot become root. These checks alone cannot establish isolation."));
 }
 
-function paymentRecord(amount: number) {
+function paymentRecord(row: typeof requests[number]) {
   return h("section", "panel stack gap-16",
     div("row", tile("record"), heading("Payment record")),
     div("small", address("Pinned payee · " + policy.site),
-      meta("Network", "Zcash testnet"), meta("Counted against budget", zats(amount))),
-    p("The daemon followed the owner’s policy. The panel can neither approve nor refund payments."),
+      meta("Network", "Zcash testnet"), meta("Fee ceiling", zats(policy.feeCeiling)),
+      meta("Counted against budget", zats(budgetCharge(row)))),
+    p("The daemon followed the operator’s policy. The panel can neither approve nor refund payments."),
     div("push", more("agent", "See what the agent receives")));
 }
 
@@ -98,7 +100,7 @@ function refusalAdvice() {
   return h("section", "panel stack gap-20",
     div("row", tile("pin"), heading("Keep the pin in place")),
     p("Verify the address with the seller through a separate channel. The request could have been redirected."),
-    p("Only the owner can change the pin in the terminal."),
+    p("Only the operator can change the pin in the terminal."),
     wire(exampleResponse.error, true), div("push", more("policy", "Review the saved rule")));
 }
 
@@ -122,7 +124,7 @@ export function decision(screen: "payment" | "denied", session: Session) {
   return panel(screen, session,
     div("split breadcrumb", link("overview", "link", icon("back", 16), "Overview"),
       span("mono small muted", row.time + " UTC  /  " + policy.site)),
-    summary, div("grid record", history, paid ? paymentRecord(row.amount) : refusalAdvice()));
+    summary, div("grid record", history, paid ? paymentRecord(row) : refusalAdvice()));
 }
 
 function indicator(symbol: Icon) {
@@ -150,9 +152,9 @@ export function paused(session: Session) {
     h("h1", "", screens.paused),
     p("The daemon refuses new payments. Payments approved before the pause can still complete.", "lead"),
     div("panel stack gap-16",
-      div("split", heading("Resume in the owner terminal"), icon("terminal", 24)),
+      div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
       p(resumeAdvice),
       div("command", label("Terminal only"), h("code", "", commands.resume))),
-    div("row gap-24", link("states", "btn primary", icon("refresh"), "Check status"), more("terminal", "Owner commands")),
+    div("row gap-24", link("states", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands")),
     p("Checking status only reads the service state.", "small muted")));
 }

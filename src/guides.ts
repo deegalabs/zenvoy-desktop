@@ -12,7 +12,7 @@ export function serviceStates() {
       heading(name), p(detail), div("push", link(target, "link", action)));
   });
   return sheet("states",
-    title(screens.states, "Testnet · Owner only · Hide totals until the service verifies the ledger.",
+    title(screens.states, "Testnet · Operator only · Hide totals until the service verifies the ledger.",
       more("denied", "View a refused request"), true),
     div("grid state-grid", ...cards),
     div("split diagnostics", heading("Operator diagnostics"), label("Policy refusal · No send")),
@@ -20,7 +20,7 @@ export function serviceStates() {
       div("", ...diagnostics.map(([name, detail]) =>
         div("rule owner-row", h("b", "", name), p(detail, "small")))),
       h("section", "panel stack gap-16", heading("What the agent receives"),
-        p("Forward the response unchanged. Keep rule details in the owner panel. Never reconstruct the code from a diagnosis."),
+        p("Forward the response unchanged. Keep rule details in the operator panel. Never reconstruct the code from a diagnosis."),
         wire(refusals[0]),
         h("p", "small muted", "Other policy refusals · Each code carries the same message. See the error codes in the ",
           link("agent", "inline-link", "Agent API docs"), "."),
@@ -57,7 +57,7 @@ export function agent() {
     div("grid rule delivery",
       div("stack gap-8", heading("Pending"), p("Wait for this request to finish. Do not start a second payment.")),
       div("stack gap-8", heading("Unknown outcome"),
-        p("A missing response does not tell you whether funds moved. Stop and ask the owner to check. Do not pay again."))));
+        p("A missing response does not tell you whether funds moved. Stop and ask the operator to check. Do not pay again."))));
 }
 
 function commandBlock(name: string, context: string, lines: string[]) {
@@ -80,7 +80,7 @@ export function terminal() {
     div("grid guide",
       div("stack consoles",
         commandBlock("Wallet setup", "Service user", walletSetup),
-        commandBlock("Operations", "Owner · Testnet", operations),
+        commandBlock("Operations", "Operator · Testnet", operations),
         p("Use the signal as the service user on the host. Replace the PID placeholder with the running daemon’s process ID. Pause by reason, resume and ledger verification require a stopped daemon because the ledger is in use while it runs.", "small muted")),
       div("",
         detail("backup", "Back up before funding",
@@ -92,7 +92,7 @@ export function terminal() {
         detail("paused", "Resume after a pause", resumeAdvice),
         div("panel stack", div("split", heading("After a testnet restart"), icon("lock", 24)),
           h("pre", "cmd", commands.unlock),
-          p("Use the administrator terminal on the service host. Unlocking requires the owner’s passphrase at each start.", "small")))),
+          p("Use the administrator terminal on the service host. Unlocking requires the operator’s passphrase at each start.", "small")))),
     h("section", "terminal-only", heading("Terminal only"),
       p("Deployment checks · " + doctorAdvice, "small"),
       div("grid", ...terminalOnly.map(([name, command]) =>

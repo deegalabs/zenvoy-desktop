@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  screens, screenFromHash, requests, policy, left, spent, policyHash,
+  budgetCharge, screens, screenFromHash, requests, policy, left, spent, policyHash,
   segmentSize, zats, deploymentChecks, setupSteps, MockService, confirmationDelay,
 } from "../src/mock/model.ts";
 import { states, diagnostics, refusals, exampleResponse, apiErrors } from "../src/mock/states.ts";
@@ -20,10 +20,11 @@ test("all snapshots and state links resolve, unknown fragments fall back to over
 test("only paid requests count towards the rolling budget", () => {
   assert.deepEqual(requests.map(row => row.details), ["denied", "payment", null]);
   assert.equal(requests[0].decision, "Refused");
-  assert.equal(spent, 100_000);
-  assert.equal(spent / segmentSize, 10);
+  assert.deepEqual(requests.map(budgetCharge), [0, 75_000, 75_000]);
+  assert.equal(spent, 150_000);
+  assert.equal(spent / segmentSize, 15);
   assert.equal(policy.daily / segmentSize, 30);
-  assert.equal(zats(left), "200,000 zats");
+  assert.equal(zats(left), "150,000 zats");
   assert.equal(policy.perCall, 60_000);
   assert.match(policy.pin, /^utest1[a-z0-9]+$/);
   assert.equal(policyHash, createHash("sha256").update(JSON.stringify(policy)).digest("hex"));
@@ -42,7 +43,7 @@ test("a fixed-reason pause stays pending until the mock confirms it", async t =>
   assert.equal(service.reason, null);
   const confirmation = service.pause();
   assert.equal(service.status, "Pause requested");
-  assert.equal(service.reason, "Owner action");
+  assert.equal(service.reason, "Operator action");
   t.mock.timers.tick(confirmationDelay - 1);
   await service.pause();
   assert.equal(service.status, "Pause requested");
@@ -51,14 +52,14 @@ test("a fixed-reason pause stays pending until the mock confirms it", async t =>
   assert.equal(service.status, "Paused");
   await service.pause();
   assert.equal(service.status, "Paused");
-  assert.equal(service.reason, "Owner action");
+  assert.equal(service.reason, "Operator action");
 });
 
 test("agent fixtures preserve exact codes and expose no operator details", () => {
   const message = "payment refused by the operator's spending policy";
   assert.equal(diagnostics.length, 6);
   assert.deepEqual(refusals, ["payee_mismatch", "budget_exhausted", "paused"].map(code => ({ code, message })));
-  assert.deepEqual(exampleResponse, { id: 7, ok: false, error: { code: "payee_mismatch", message } });
+  assert.deepEqual(exampleResponse, { id: 7, ok: false, error: { code: "payee_mismatch", message, retryable: false, owner_action: true } });
   assert.deepEqual(apiErrors.map(([code]) => code),
     ["not_accepted", "fetch_failed", "busy", "too_many_requests", "invalid_request"]);
 });

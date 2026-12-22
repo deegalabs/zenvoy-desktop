@@ -9,7 +9,7 @@ export const screens = {
   paused: "Spending paused",
   states: "Service and payment states",
   agent: "Agent API",
-  terminal: "Owner CLI",
+  terminal: "Operator CLI",
   brand: "Brand foundations",
   components: "Controls and feedback",
 } as const;
@@ -26,19 +26,23 @@ export const policy = {
   pin: "utest1dqfv7z0xsgy85x4849h0mkvvwfflaasa2v2yk79tqjvez6ftk7m0u7dj7g3k9kmwjtjytpghf8xu0ztn9j4q5sqkpvdmj3mt573p3yhdq583dcn0a75ltkcn95jfd9ut27ss8v7a8hm",
   perCall: 60_000,
   daily: 300_000,
+  feeCeiling: 25_000,
 } as const;
 
 export const walletBalance = 9_850_000;
 // SHA-256 of JSON.stringify(policy), for comparison in this preview only.
-export const policyHash = "bec5e43e6f98640956ef66b68587da3704880854e48d6c630142bb0bea240b5e";
+export const policyHash = "6aa333909bf3ebccb693c937307e1232deb98ec9ae6cd6dcc3747dc8e88cdb45";
 export const requests = [
   { time: "17:03", amount: 50_000, decision: "Refused", details: "denied" },
   { time: "16:55", amount: 50_000, decision: "Paid", details: "payment" },
   { time: "15:28", amount: 50_000, decision: "Paid", details: null },
 ] as const;
 
-export const spent = requests.reduce((sum, row) =>
-  row.decision === "Paid" ? sum + row.amount : sum, 0);
+export function budgetCharge(row: typeof requests[number]) {
+  return row.decision === "Paid" ? row.amount + policy.feeCeiling : 0;
+}
+
+export const spent = requests.reduce((sum, row) => sum + budgetCharge(row), 0);
 export const left = policy.daily - spent;
 export const segmentSize = 10_000;
 
@@ -65,7 +69,7 @@ export const setupSteps = [
   ["Try a paid request", "Check a success and a refusal."],
 ] as const;
 
-export const pauseReason = "Owner action";
+export const pauseReason = "Operator action";
 export const confirmationDelay = 1500;
 
 export class MockService {

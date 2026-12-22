@@ -35,7 +35,7 @@ function picker(dialog: HTMLDialogElement, docs = false) {
 
 function rail(current: Panel, dialog?: HTMLDialogElement) {
   const nav = h("nav", "stack");
-  nav.setAttribute("aria-label", "Owner panel");
+  nav.setAttribute("aria-label", "Operator panel");
   const active = current === "denied" ? "payment"
     : current === "locked" || current === "paused" ? "overview" : current;
   const items = [
@@ -48,8 +48,8 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
     nav.append(item);
   }
   return h("aside", "rail stack",
-    logo(), label("Owner panel"), nav, div("push"),
-    link("terminal", "nav-item", icon("terminal"), "Owner CLI"),
+    logo(), label("Operator panel"), nav, div("push"),
+    link("terminal", "nav-item", icon("terminal"), "Operator CLI"),
     dialog ? picker(dialog, true) : link("states", "nav-item", icon("docs"), "Request states"),
     div("railend rule stack",
       h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data")));
@@ -68,7 +68,7 @@ function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement
   } as const satisfies Record<typeof state, Icon>;
   const actions = div("row actions");
   actions.setAttribute("role", "status");
-  if (current === "setup") actions.append(span("small muted checklist", "Owner checklist"));
+  if (current === "setup") actions.append(span("small muted checklist", "Operator checklist"));
   const pending = state === "Pause requested";
   if (!pending) {
     actions.append(state === "Paused" && current !== "paused"
@@ -105,7 +105,7 @@ export function panel(current: Panel, session: Session, ...children: Node[]) {
 export function sheet(current: Sheet, ...children: Node[]) {
   const dialog = directory(current);
   const section = {
-    states: "Owner panel", agent: "Agent API", terminal: "Owner CLI",
+    states: "Operator panel", agent: "Agent API", terminal: "Operator CLI",
     brand: "Design system", components: "Design system",
   }[current];
   const home = link("overview", "", logo(34));

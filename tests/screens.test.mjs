@@ -69,7 +69,8 @@ test("deployment requirements and first run show no invented observations", () =
 test("a payment detail cannot submit or repeat a payment", () => {
   const view = render("payment", session);
   assert.match(view.textContent, /Paid and delivered/);
-  assert.doesNotMatch(view.textContent, /25,000|manual|confirm/i);
+  assert.doesNotMatch(view.textContent, /manual|confirm/i);
+  assert.match(view.textContent, /Fee ceiling25,000 zatsCounted against budget75,000 zats/);
   for (const node of view.elements()) {
     if (node.name === "dialog") assert.equal(node.className, "directory");
     if (node.name === "button") assert.ok(["Close", "Documentation", "Mock data", "Pause spending"].includes(node.textContent));
@@ -116,16 +117,16 @@ test("the pause action becomes unavailable while awaiting confirmation and stays
   assert.ok(!action().children.some(node => node.name === "button"));
 });
 
-test("agent JSON preserves the refusal and contains no owner policy details", () => {
+test("agent JSON preserves the refusal and contains no operator policy details", () => {
   const blocks = [...render("agent", session).elements()]
     .filter(node => node.name === "pre").map(node => JSON.parse(node.textContent));
   assert.deepEqual(blocks, [
     { id: 7, method: "pay_and_fetch", params: { url: "https://api.example.com/report", method: "GET" } },
-    { id: 7, ok: false, error: { code: "payee_mismatch", message: "payment refused by the operator's spending policy" } },
+    { id: 7, ok: false, error: { code: "payee_mismatch", message: "payment refused by the operator's spending policy", retryable: false, owner_action: true } },
   ]);
 });
 
-test("owner commands stay text and the only alternate network is an opt-in label", () => {
+test("operator commands stay text and the only alternate network is an opt-in label", () => {
   const commands = render("terminal", session);
   const reference = [...commands.elements()].find(node => node.className === "terminal-only");
   assert.match(reference.textContent, /Terminal only/);
