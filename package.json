@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc && node scripts/assets.mjs",
     "tauri": "tauri",
-    "test": "node --test"
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@fontsource/dm-mono": "5.2.5",
