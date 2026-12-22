@@ -1,0 +1,50 @@
+import { policy, type Screen } from "./model.ts";
+
+export const states = [
+  ["Loading service", "Checking the ledger", "Waiting for zenvoyd to verify the spending record. Totals are unavailable.", "View setup steps", "setup"],
+  ["Empty", "No requests yet", "The service is ready. Use test coins for the first paid request.", "View agent guide", "agent"],
+  ["Error", "Connection lost", "The daemon may still be spending. Pause on the service host if needed.", "Open pause guide", "terminal"],
+  ["Paused", "New payments blocked", "Approved payments can still complete. Resume in the owner terminal.", "Review pause", "paused"],
+  ["Locked", "Wallet needs unlock", "Requests are refused. Enter the passphrase in the owner terminal after restart.", "Unlock instructions", "locked"],
+  ["Pending", "Waiting for the seller", "50,000 zats were sent. Wait for the response. Do not pay again.", "View delivery guidance", "agent"],
+  ["Unknown outcome", "Send status unknown", "The service stopped responding. Check whether 50,000 zats left the wallet. Do not resend.", "Review ledger commands", "terminal"],
+  ["No content", "Paid without delivery", "The payment counts against your budget. Contact the seller before trying again.", "Review payment history", "overview"],
+  ["Refused", "No funds sent", "The daemon stopped the request before signing. Review the reason as the owner.", "Inspect refusal", "denied"],
+] as const satisfies readonly [string, string, string, string, Screen][];
+
+export const diagnostics = [
+  ["Site outside allowlist", "Keep the site blocked unless you independently approve the seller."],
+  ["Payee mismatch", "Keep the pin. Verify the full address directly with the seller."],
+  ["Price above cap", "No funds sent. Check the seller’s price before changing a rule."],
+  ["Daily budget exhausted", "Wait for spending capacity to return. Preserve the ledger."],
+  ["Spending paused", "Check why the owner paused payments. Resume only in the terminal."],
+  ["Ledger check failed", "New sends stay blocked. Verify the original ledger in the owner terminal."],
+] as const;
+
+// The agent only sees these fixtures. Never derive its response from diagnostics.
+const message = "payment refused by the operator's spending policy";
+export const refusals = [
+  { code: "payee_mismatch", message },
+  { code: "budget_exhausted", message },
+  { code: "paused", message },
+] as const;
+
+export const exampleRequest = {
+  id: 7,
+  method: "pay_and_fetch",
+  params: { url: `https://${policy.site}/report`, method: "GET" },
+} as const;
+
+export const exampleResponse = {
+  id: exampleRequest.id,
+  ok: false,
+  error: refusals[0],
+} as const;
+
+export const apiErrors = [
+  ["not_accepted", "Stop. Ask the owner to check delivery before requesting the page again."],
+  ["fetch_failed", "A payment may already have been sent. Check the original request first."],
+  ["busy", "Wait. Keep one request in flight."],
+  ["too_many_requests", "Back off. Avoid a retry loop."],
+  ["invalid_request", "Check the method and parameters before sending a corrected request."],
+] as const;
