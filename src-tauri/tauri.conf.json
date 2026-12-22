@@ -1,0 +1,33 @@
+{
+  "productName": "Zenvoy402",
+  "version": "0.1.0",
+  "identifier": "com.deegalabs.zenvoy-desktop",
+  "build": {
+    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Zenvoy402 · Mock data",
+        "width": 1320,
+        "height": 1000,
+        "minWidth": 800,
+        "minHeight": 600,
+        "dragDropEnabled": false
+      }
+    ],
+    "security": {
+      "capabilities": [
+        { "identifier": "preview", "windows": ["main"], "permissions": [] }
+      ],
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png", "icons/icon.ico"]
+  }
+}
