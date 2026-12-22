@@ -74,7 +74,7 @@ test("the entire locked screen is status and terminal text with no input or edit
   assert.match(view.textContent, /Not reachable/);
   assert.match(view.textContent, /If the testnet service is locked/);
   assert.deepEqual([...view.elements()].filter(node => node.name === "code").map(node => node.textContent),
-    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd run", "zenvoyd --dir /var/lib/zenvoy/testnet init"]);
+    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd --dir /var/lib/zenvoy/testnet run", "zenvoyd --dir /var/lib/zenvoy/testnet init"]);
   assert.doesNotMatch(view.textContent, /passphrase|wallet locked|service restarted|[•●]{2,}/i);
 });
 
@@ -82,7 +82,7 @@ test("deployment requirements and first run show no invented observations", () =
   const view = snapshot("policy");
   assert.ok(view.textContent.includes(policyHash));
   assert.equal(view.textContent.match(/Not checked/g)?.length, 4);
-  assert.match(view.textContent, /sudo \/usr\/local\/bin\/zenvoyd doctor/);
+  assert.match(view.textContent, /sudo \/usr\/local\/bin\/zenvoyd --dir \/var\/lib\/zenvoy\/testnet doctor/);
   assert.match(view.textContent, /Run as root.*absolute path.*example.*exit code is 0/);
   // Adjacent elements run together in textContent, hiding word boundaries.
   for (const screen of [view, snapshot("setup")]) {
@@ -323,7 +323,7 @@ test("operator commands stay text and the only alternate network is an opt-in la
   assert.match(reference.textContent, /Terminal only/);
   assert.match(reference.textContent, /sudo zenvoyd --dir \/var\/lib\/zenvoy\/testnet unlock-service/);
   assert.match(reference.textContent, /zenvoyd --dir \/var\/lib\/zenvoy\/testnet policy-check/);
-  assert.ok(reference.textContent.includes('zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"'));
+  assert.ok(reference.textContent.includes('zenvoyd --dir /var/lib/zenvoy/testnet send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"'));
   assert.doesNotMatch(commands.textContent, /in a second terminal|zenvoyd (policy-edit|mnemonic)/i);
   assert.match(commands.textContent, /Stop the daemon first.*start and unlock/);
   assert.match(reference.textContent, /zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/);

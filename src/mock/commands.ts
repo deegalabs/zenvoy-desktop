@@ -3,7 +3,7 @@ const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
 
 export const commands = {
   init: `${service} init`,
-  run: "zenvoyd run",
+  run: `${service} run`,
   backup: `${service} backup`,
   policy: `${service} policy-check`,
   address: `${service} address`,
@@ -13,8 +13,8 @@ export const commands = {
   status: `${service} status`,
   ledger: `${service} ledger verify`,
   unlock: `sudo ${service} unlock-service`,
-  doctor: "sudo /usr/local/bin/zenvoyd doctor",
-  send: 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"',
+  doctor: `sudo /usr/local/bin/${service} doctor`,
+  send: `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`,
 } as const;
 
 export const signalAdvice = "The USR1 signal must be sent by root or the service account's owner.";

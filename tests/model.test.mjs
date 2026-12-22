@@ -88,10 +88,10 @@ test("operator examples distinguish the running signal from stopped-only operati
     `${service} resume`, `${service} ledger verify`,
   ]);
   assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
-    [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, "zenvoyd run"]);
-  assert.equal(commands.doctor, "sudo /usr/local/bin/zenvoyd doctor");
+    [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, `${service} run`]);
+  assert.equal(commands.doctor, `sudo /usr/local/bin/${service} doctor`);
   assert.equal(commands.unlock, "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service");
-  assert.equal(commands.send, 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"');
+  assert.equal(commands.send, `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`);
   assert.deepEqual(new Set([...operations, ...walletSetup].filter(line => !line.startsWith("#"))
     .concat(commands.doctor, commands.unlock, commands.send)), new Set(Object.values(commands)));
 });
