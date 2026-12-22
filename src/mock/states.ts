@@ -1,9 +1,10 @@
-import { policy, type Screen } from "./model.ts";
+import { pauseTimeout, policy, type Screen } from "./model.ts";
 
 export const states = [
   ["Loading service", "Checking the ledger", "Waiting for zenvoyd to verify the spending record. Totals are unavailable.", "View setup steps", "setup"],
   ["Empty", "No requests yet", "The service is ready. Use test coins for the first paid request.", "View agent guide", "agent"],
   ["Error", "Connection lost", "The daemon may still be spending. Pause on the service host if needed.", "Open pause guide", "terminal"],
+  ["Pause not confirmed", "The daemon may still be spending", `No confirmation after ${pauseTimeout / 1000} seconds. Signal the running daemon on the service host.`, "View timeout example", "timeout"],
   ["Paused", "New payments blocked", "Approved payments can still complete. Resume in the operator terminal.", "Review pause", "paused"],
   ["Not reachable", "Service unavailable", "The service may be stopped, locked or not configured.", "View service state", "locked"],
   ["Pending", "Waiting for the seller", "50,000 zats were sent. Wait for the response. Do not pay again.", "View delivery guidance", "agent"],

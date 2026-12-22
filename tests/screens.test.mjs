@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MockService, policyHash, screens } from "../src/mock/model.ts";
+import { MockService, pauseTimeout, policyHash, screens } from "../src/mock/model.ts";
 import { render } from "../src/screens.ts";
 
 // A recording DOM lets Node execute the same renderers as the webview, including
@@ -133,6 +133,29 @@ test("pause updates one mounted view, keeps focus and links to the confirmed sta
   assert.equal(heading.textContent, "Spending paused");
   assert.match(active.textContent, /Stop the daemon first.*zenvoyd resume/);
   assert.equal([...active.elements()].find(node => node.textContent === "Check status").href, "#overview");
+});
+
+test("the timeout scenario stays unconfirmed and gives the running daemon instruction", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const session = newSession();
+  const view = render("timeout", session);
+  const button = [...view.elements()].find(node => node.textContent === "Pause spending");
+  const timeout = button.onclick();
+  t.mock.timers.tick(pauseTimeout - 1);
+  assert.equal(session.service.status, "Pause requested");
+  const other = [...view.elements()].find(node => node.textContent === "Check status");
+  other.focus();
+  t.mock.timers.tick(1);
+  await timeout;
+  assert.equal(document.activeElement, other);
+  assert.equal(session.service.status, "Pause not confirmed");
+  for (const screen of [view, render("paused", session), snapshot("states")]) {
+    assert.match(screen.textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
+  }
+  assert.doesNotMatch(view.textContent, /Spending paused|zenvoyd resume/);
+  assert.match(render("overview", session).textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
+  await session.service.pause();
+  assert.equal(session.service.status, "Pause not confirmed");
 });
 
 test("agent JSON preserves the refusal and contains no operator policy details", () => {

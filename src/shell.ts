@@ -1,8 +1,9 @@
 import { icon } from "./icons.ts";
+import { commands } from "./mock/commands.ts";
 import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
 import { button, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
-type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused";
+type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused" | "timeout";
 type Sheet = Exclude<Screen, Panel>;
 
 function directory(current: Screen) {
@@ -37,7 +38,7 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
   const nav = h("nav", "stack");
   nav.setAttribute("aria-label", "Operator panel");
   const active = current === "denied" || current === "payment" ? "payments"
-    : current === "locked" || current === "paused" ? "overview" : current;
+    : current === "locked" || current === "paused" || current === "timeout" ? "overview" : current;
   const items = [
     ["overview", "Overview"], ["payments", "Payments"],
     ["policy", "Policy & checks"], ["setup", "First run"],
@@ -81,7 +82,7 @@ function serviceActions(current: Panel, session: Session) {
   pause.onclick = () => {
     if (session.service.status !== "Active") return;
     pause.focus();
-    return session.service.pause();
+    return session.service.pause(current === "timeout" ? "timeout" : "confirm");
   };
   actions.append(pause);
   watchStatus(session, status => {
@@ -93,12 +94,12 @@ function serviceActions(current: Panel, session: Session) {
       pause.setAttribute("aria-disabled", "true");
       pause.replaceChildren(icon("clock"), status);
     } else {
-      const symbol = icon("paused");
-      const result = current === "paused"
+      const symbol = icon(status === "Paused" ? "paused" : "warning");
+      const result = current === "paused" || current === "timeout"
         ? h("b", "row", symbol, status)
         : link("paused", "link", symbol, status);
       const restoreFocus = document.activeElement === pause;
-      if (current === "paused") result.tabIndex = -1;
+      if (current === "paused" || current === "timeout") result.tabIndex = -1;
       actions.replaceChildren(result);
       if (restoreFocus) result.focus();
     }
@@ -115,7 +116,17 @@ function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement
 
 export function panel(current: Panel, session: Session, ...children: Node[]) {
   const dialog = current === "locked" ? undefined : directory(current);
-  const main = h("main", "", serviceBar(current, session, dialog), div("screen " + current, ...children));
+  const content = div("screen " + current, ...children);
+  if (!["setup", "locked", "paused", "timeout"].includes(current)) {
+    watchStatus(session, status => {
+      if (status === "Pause not confirmed") {
+        content.prepend(div("command warning", icon("warning"),
+          "The daemon may still be spending. Signal it as the service user on the host.",
+          h("code", "", commands.signal)));
+      }
+    });
+  }
+  const main = h("main", "", serviceBar(current, session, dialog), content);
   const skip = link(current, "skip", "Skip to panel content");
   skip.onclick = event => {
     event.preventDefault();

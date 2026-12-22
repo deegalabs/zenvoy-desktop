@@ -13,7 +13,8 @@ export function render(screen: Screen, session: Session) {
     case "policy": return policyChecks(session);
     case "setup": return setup(session);
     case "locked": return unreachable(session);
-    case "paused": return paused(session);
+    case "paused":
+    case "timeout": return paused(screen, session);
     case "states": return serviceStates();
     case "agent": return agent();
     case "terminal": return terminal();

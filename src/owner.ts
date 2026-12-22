@@ -1,7 +1,7 @@
 import { dial, icon, type Icon } from "./icons.ts";
 import { commands, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
 import {
-  budgetCharge, deploymentChecks, left, number, policy, policyHash, requests,
+  budgetCharge, deploymentChecks, left, number, pauseTimeout, policy, policyHash, requests,
   screens, setupSteps, spent, walletBalance, zats,
 } from "./mock/model.ts";
 import { exampleResponse } from "./mock/states.ts";
@@ -37,6 +37,7 @@ export function overview(session: Session) {
     description.textContent = {
       Active: "New requests can be paid if every policy check passes.",
       "Pause requested": "Waiting for the daemon to confirm the pause.",
+      "Pause not confirmed": "The daemon may still be spending. Review the pause instructions.",
       Paused: "The daemon refuses new payments. Approved payments can still complete.",
     }[status];
   });
@@ -153,30 +154,39 @@ export function unreachable(session: Session) {
       div("command", "If the wallet is not configured", h("code", "", commands.init)))));
 }
 
-export function paused(session: Session) {
+export function paused(screen: "paused" | "timeout", session: Session) {
   const symbol = div("");
   const headingText = h("h1", "");
   const description = p("", "lead");
   const instructions = div("stack pause-instructions");
   const context = div("label accent", "Local service  /  Testnet");
   watchStatus(session, status => {
+    const timeoutExample = screen === "timeout";
     const messages = {
-      Active: ["Spending active", "No pause has been requested. Choose Pause spending to request a pause.", "active"],
+      Active: [timeoutExample ? screens.timeout : "Spending active", timeoutExample
+        ? "Choose Pause spending to simulate a request that receives no confirmation."
+        : "No pause has been requested. Choose Pause spending to request a pause.", "active"],
       "Pause requested": [status, "Waiting for the daemon to confirm the pause.", "clock"],
+      "Pause not confirmed": [status, `No confirmation after ${pauseTimeout / 1000} seconds. The daemon may still be spending.`, "warning"],
       Paused: ["Spending paused", "New payments are blocked. Payments approved before the pause can still complete.", "paused"],
     } as const satisfies Record<typeof status, readonly [string, string, Icon]>;
     const [name, detail, glyph] = messages[status];
     symbol.replaceChildren(indicator(glyph));
     headingText.textContent = name;
     description.textContent = detail;
-    if (status === "Paused") {
+    if (status === "Pause not confirmed") {
+      instructions.append(div("panel stack gap-16",
+        heading("Pause on the service host"),
+        p("As the service user, replace the PID placeholder with the running daemon’s process ID."),
+        div("command", label("Terminal only"), h("code", "", commands.signal))));
+    } else if (status === "Paused") {
       context.textContent = session.service.reason + "  /  Testnet";
       instructions.append(div("panel stack gap-16",
         div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
         p(resumeAdvice), div("command", label("Terminal only"), h("code", "", commands.resume))));
     }
   });
-  return panel("paused", session, h("section", "context",
+  return panel(screen, session, h("section", "context",
     symbol, context, headingText, description, instructions,
     div("row gap-24 wrap", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands"))));
 }

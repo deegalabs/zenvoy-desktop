@@ -240,6 +240,9 @@
   gap: 12px;
   flex-wrap: wrap;
 }
+.command.warning {
+  margin-bottom: 20px;
+}
 .command code {
   overflow-wrap: anywhere;
   color: var(--accent);

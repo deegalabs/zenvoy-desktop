@@ -10,6 +10,7 @@ export function serviceStates() {
     return h("section", "stack panel state",
       div("split wrap", tag(status), span("mono mini muted", "Testnet")),
       heading(name), p(detail),
+      ...(status === "Pause not confirmed" ? [h("code", "accent", commands.signal)] : []),
       div("push", link(target, "link", action)));
   });
   return sheet("states",

@@ -43,6 +43,7 @@ const tags = {
   Refused: ["refused", "solid"],
   Pending: ["clock", "current"],
   Paused: ["paused", ""],
+  "Pause not confirmed": ["warning", "solid"],
   "Not reachable": ["unknown", ""],
   "Not checked": ["minus", "wait"],
   "Loading service": ["clock", "current"],

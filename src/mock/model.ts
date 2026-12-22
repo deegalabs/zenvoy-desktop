@@ -8,6 +8,7 @@ export const screens = {
   setup: "Prepare your first payment",
   locked: "Not reachable",
   paused: "Pause status",
+  timeout: "Pause timeout example",
   states: "Service and payment states",
   agent: "Agent API",
   terminal: "Operator CLI",
@@ -72,7 +73,8 @@ export const setupSteps = [
 
 export const pauseReason = "Operator action";
 export const confirmationDelay = 1500;
-export type ServiceStatus = "Active" | "Pause requested" | "Paused";
+export const pauseTimeout = 5000;
+export type ServiceStatus = "Active" | "Pause requested" | "Paused" | "Pause not confirmed";
 
 export class MockService extends EventTarget {
   #status: ServiceStatus = "Active";
@@ -90,10 +92,11 @@ export class MockService extends EventTarget {
     this.dispatchEvent(new Event("change"));
   }
 
-  async pause() {
+  async pause(outcome: "confirm" | "timeout" = "confirm") {
     if (this.#status !== "Active") return;
     this.#update("Pause requested");
-    await new Promise(resolve => setTimeout(resolve, confirmationDelay));
-    this.#update("Paused");
+    const delay = outcome === "confirm" ? confirmationDelay : pauseTimeout;
+    await new Promise(resolve => setTimeout(resolve, delay));
+    this.#update(outcome === "confirm" ? "Paused" : "Pause not confirmed");
   }
 }
