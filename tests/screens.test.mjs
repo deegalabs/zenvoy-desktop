@@ -217,6 +217,19 @@ test("the rail opens the payments list and distinguishes sections from current p
   }
 });
 
+test("narrow table labels match the headers and do not repeat them for screen readers", () => {
+  for (const id of ["overview", "payments", "policy"]) {
+    const ledger = [...snapshot(id).elements()].find(node => node.name === "table");
+    const [head, ...rows] = [...ledger.elements()].filter(node => node.name === "tr");
+    const columns = head.children.map(cell => cell.textContent);
+    for (const row of rows) {
+      const labels = row.children.map(cell => cell.children[0]);
+      assert.deepEqual(labels.map(label => label.textContent), columns);
+      for (const label of labels) assert.equal(label.attributes.get("aria-hidden"), "true");
+    }
+  }
+});
+
 test("keyboard copy controls write only displayed reference text, pin or hash and announce the result", async t => {
   const copied = [];
   const browser = { setTimeout() {}, clearTimeout() {} };

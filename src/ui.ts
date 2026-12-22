@@ -120,17 +120,29 @@ export function meter() {
 
 export function table(name: string, columns: string[], rows: Child[][]) {
   const ledger = h("table", "ledger");
+  // Preserve the table structure in webviews that infer roles from CSS display.
+  ledger.setAttribute("role", "table");
   ledger.setAttribute("aria-label", name);
   const header = ledger.createTHead().insertRow();
+  header.setAttribute("role", "row");
   for (const column of columns) {
     const cell = h("th", "", column);
     cell.scope = "col";
+    cell.setAttribute("role", "columnheader");
     header.append(cell);
   }
   const body = ledger.createTBody();
+  body.setAttribute("role", "rowgroup");
   for (const cells of rows) {
     const row = body.insertRow();
-    for (const child of cells) row.insertCell().append(child);
+    row.setAttribute("role", "row");
+    for (const [index, child] of cells.entries()) {
+      const cell = row.insertCell();
+      cell.setAttribute("role", "cell");
+      const caption = span("column-label", columns[index]);
+      caption.setAttribute("aria-hidden", "true");
+      cell.append(caption, child);
+    }
   }
   return div("table-wrap", ledger);
 }
