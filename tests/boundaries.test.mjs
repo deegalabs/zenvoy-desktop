@@ -34,18 +34,25 @@ test("frontend uses only bundle-relative imports and inert terminal text", () =>
   assert.deepEqual(JSON.parse(read("package.json")).dependencies ?? {}, {});
 });
 
-test("native host exposes no commands, plugins, remote origins or permissions", () => {
+test("native host permits only the main window's zoom hotkeys on platforms that require it", () => {
   const config = JSON.parse(read("src-tauri/tauri.conf.json"));
   assert.equal(config.build.frontendDist, "../dist");
   assert.equal(config.build.devUrl, undefined);
-  assert.deepEqual(config.app.security.capabilities,
-    [{ identifier: "preview", windows: ["main"], permissions: [] }]);
+  assert.equal(config.productName, "Zenvoy402 Preview");
+  assert.equal(config.app.windows.length, 1);
+  assert.equal(config.app.windows[0].zoomHotkeysEnabled, true);
+  assert.ok(!config.app.withGlobalTauri);
+  assert.equal(config.app.security.freezePrototype, true);
+  assert.deepEqual(config.app.security.capabilities, [{
+    identifier: "preview-zoom", windows: ["main"], platforms: ["linux", "macOS"],
+    permissions: ["core:webview:allow-set-webview-zoom"],
+  }]);
   const html = read("src/index.html");
   assert.doesNotMatch(html, /<(?:input|textarea)\b|contenteditable/i);
   const policy = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   assert.equal(config.app.security.csp, policy + "; frame-ancestors 'none'");
   assert.equal(policy, "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
-  assert.doesNotMatch(read("src-tauri/src/main.rs"), /invoke_handler|\.plugin\(|tauri::command/);
+  assert.doesNotMatch(read("src-tauri/src/main.rs"), /invoke_handler|\.plugin\(|tauri::command|\.expect\(/);
   assert.doesNotMatch(read("src-tauri/Cargo.toml"), /tauri-plugin|zenvoyd/);
   assert.match(read("src-tauri/Cargo.toml"), /tauri = "=2\.11\.6"/);
 });

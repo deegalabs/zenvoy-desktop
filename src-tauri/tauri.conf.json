@@ -1,5 +1,5 @@
 {
-  "productName": "Zenvoy402",
+  "productName": "Zenvoy402 Preview",
   "version": "0.1.0",
   "identifier": "com.deegalabs.zenvoy-desktop",
   "build": {
@@ -16,12 +16,19 @@
         "height": 1000,
         "minWidth": 800,
         "minHeight": 600,
+        "zoomHotkeysEnabled": true,
         "dragDropEnabled": false
       }
     ],
     "security": {
+      "freezePrototype": true,
       "capabilities": [
-        { "identifier": "preview", "windows": ["main"], "permissions": [] }
+        {
+          "identifier": "preview-zoom",
+          "windows": ["main"],
+          "platforms": ["linux", "macOS"],
+          "permissions": ["core:webview:allow-set-webview-zoom"]
+        }
       ],
       "csp": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     }
