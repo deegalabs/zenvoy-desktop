@@ -69,7 +69,7 @@ test("the entire locked screen is status and terminal text with no input or edit
   assert.match(view.textContent, /Not reachable/);
   assert.match(view.textContent, /If the testnet service is locked/);
   assert.deepEqual([...view.elements()].filter(node => node.name === "code").map(node => node.textContent),
-    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd run", "zenvoyd init"]);
+    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd run", "zenvoyd --dir /var/lib/zenvoy/testnet init"]);
   assert.doesNotMatch(view.textContent, /passphrase|wallet locked|service restarted|[•●]{2,}/i);
 });
 
@@ -239,7 +239,7 @@ test("pause updates one mounted view, keeps focus and links to the confirmed sta
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const session = newSession();
   const active = render("paused", session);
-  assert.doesNotMatch(active.textContent, /paused|zenvoyd resume/i);
+  assert.doesNotMatch(active.textContent, /paused|zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/i);
   const view = render("overview", session);
   const action = [...view.elements()].find(node => node.className === "row actions");
   const button = action.children.find(node => node.name === "button");
@@ -257,7 +257,7 @@ test("pause updates one mounted view, keeps focus and links to the confirmed sta
   assert.equal(action.textContent, "Paused");
   assert.equal(document.activeElement.href, "#paused");
   assert.equal(heading.textContent, "Spending paused");
-  assert.match(active.textContent, /Stop the daemon first.*zenvoyd resume/);
+  assert.match(active.textContent, /Stop the daemon first.*zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/);
   assert.equal([...active.elements()].find(node => node.textContent === "Check status").href, "#overview");
 });
 
@@ -278,7 +278,7 @@ test("the timeout scenario stays unconfirmed and gives the running daemon instru
   for (const screen of [view, render("paused", session), snapshot("states")]) {
     assert.match(screen.textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
   }
-  assert.doesNotMatch(view.textContent, /Spending paused|zenvoyd resume/);
+  assert.doesNotMatch(view.textContent, /Spending paused|zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/);
   assert.match(render("overview", session).textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
   await session.service.pause();
   assert.equal(session.service.status, "Pause not confirmed");
@@ -298,12 +298,12 @@ test("operator commands stay text and the only alternate network is an opt-in la
   const reference = [...commands.elements()].find(node => node.className === "terminal-only");
   assert.match(reference.textContent, /Terminal only/);
   assert.match(reference.textContent, /sudo zenvoyd --dir \/var\/lib\/zenvoy\/testnet unlock-service/);
-  assert.match(reference.textContent, /zenvoyd policy-check/);
+  assert.match(reference.textContent, /zenvoyd --dir \/var\/lib\/zenvoy\/testnet policy-check/);
   assert.ok(reference.textContent.includes('zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"'));
   assert.doesNotMatch(commands.textContent, /in a second terminal|zenvoyd (policy-edit|mnemonic)/i);
   assert.match(commands.textContent, /Stop the daemon first.*start and unlock/);
-  assert.match(reference.textContent, /zenvoyd resume/);
-  assert.match(reference.textContent, /zenvoyd backup/);
+  assert.match(reference.textContent, /zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/);
+  assert.match(reference.textContent, /zenvoyd --dir \/var\/lib\/zenvoy\/testnet backup/);
   for (const node of reference.elements()) {
     assert.doesNotMatch(node.name, /^(a|input|form)$/);
     if (node.name === "button") assert.equal(node.textContent, "Copy");

@@ -66,13 +66,14 @@ test("agent fixtures preserve exact codes and expose no operator details", () =>
 
 test("operator examples distinguish the running signal from stopped-only operations", async () => {
   const { commands, operations, walletSetup } = await import("../src/mock/commands.ts");
+  const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
   assert.deepEqual(operations, [
     "# Stop new payments · Daemon running", "kill -USR1 <zenvoyd pid>",
-    "# Daemon stopped only · Choose one operation", 'zenvoyd pause --reason "<why>"',
-    "zenvoyd resume", "zenvoyd status", "zenvoyd ledger verify",
+    "# Daemon stopped only · Choose one operation", `${service} pause --reason "<why>"`,
+    `${service} resume`, `${service} status`, `${service} ledger verify`,
   ]);
   assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
-    ["zenvoyd init", "zenvoyd backup", "zenvoyd policy-check", "zenvoyd address", "zenvoyd run"]);
+    [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, "zenvoyd run"]);
   assert.equal(commands.doctor, "sudo /usr/local/bin/zenvoyd doctor");
   assert.equal(commands.unlock, "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service");
   assert.equal(commands.send, 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"');

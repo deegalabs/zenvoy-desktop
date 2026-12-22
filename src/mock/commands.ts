@@ -1,16 +1,18 @@
 // Display strings only. No command here is executable by the app.
+const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
+
 export const commands = {
-  init: "zenvoyd init",
+  init: `${service} init`,
   run: "zenvoyd run",
-  backup: "zenvoyd backup",
-  policy: "zenvoyd policy-check",
-  address: "zenvoyd address",
+  backup: `${service} backup`,
+  policy: `${service} policy-check`,
+  address: `${service} address`,
   signal: "kill -USR1 <zenvoyd pid>",
-  pause: 'zenvoyd pause --reason "<why>"',
-  resume: "zenvoyd resume",
-  status: "zenvoyd status",
-  ledger: "zenvoyd ledger verify",
-  unlock: "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service",
+  pause: `${service} pause --reason "<why>"`,
+  resume: `${service} resume`,
+  status: `${service} status`,
+  ledger: `${service} ledger verify`,
+  unlock: `sudo ${service} unlock-service`,
   doctor: "sudo /usr/local/bin/zenvoyd doctor",
   send: 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"',
 } as const;
