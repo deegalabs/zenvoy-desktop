@@ -35,7 +35,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | --- | --- |
 | B-1 | fixed. Running-daemon instructions use `kill -USR1 <zenvoyd pid>`. Pause by reason, resume, status and ledger verification are grouped under stopped-daemon operations. |
 | B-2 | fixed. Policy uses `policy.toml` and `zenvoyd policy-check`. Recovery words use `zenvoyd backup`. The testnet unlock command includes the service directory. Doctor uses an example absolute path under sudo. Manual send shows the full syntax as reference text. |
-| B-3 | not fixed: 13 of 14 resolved npm entries lack integrity hashes. The offline cache lacks the registry data needed to regenerate the lockfile. |
+| B-3 | fixed. Regenerated `package-lock.json` from `https://registry.npmjs.org/`. All 15 resolved entries have SHA-512 integrity hashes. A clean `npm ci` passed. |
 | B-4 | fixed. The pause route shows **Spending active** before any request and only reports **Paused** after confirmation. |
 | B-5 | fixed. Removed the editable cap demonstration. |
 | B-6 | fixed. The Tauri product name is **Zenvoy402 Preview**. |
@@ -46,14 +46,14 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 
 | Finding | Result |
 | --- | --- |
-| B.1 | not fixed: `npm view --offline '@tauri-apps/cli@2.11' version` returned `ENOTCACHED`. The CLI remains pinned to 2.9.5. Alignment with Tauri 2.11.6 and native build verification require access to the dependencies. |
+| B.1 | fixed. Pinned `@tauri-apps/cli` to `2.11.5` alongside the existing `tauri = "=2.11.6"` crate. After `npm ci`, `node_modules/.bin/tauri --version` reported `tauri-cli 2.11.5`. |
 | B.2 | fixed. Rust `main` returns `tauri::Result<()>`. |
 | B.3 | not fixed: informational finding. Zero runtime npm dependencies already satisfies the brief. |
 | B.4 | not fixed: informational finding. The hash test checks fixture drift and the preview labels its scope. |
 | B.5 | fixed. Replaced provisional command text with the operator CLI references. |
 | B.6 | not fixed: the recording DOM covers structure and text. A Firefox check separately exercised browser focus and layout. |
-| B.7 | not fixed: informational finding. The build already copies fonts from pinned packages. The required packages are unavailable offline. |
-| B.8 | not fixed: informational finding. The lockfile and exact versions are present. Missing integrity hashes are tracked under Security B-3. |
+| B.7 | Informational. The build copies fonts and licenses from the pinned Fontsource packages. |
+| B.8 | Informational. The lockfile records exact versions and integrity hashes for every resolved package. See Security B-3. |
 | B.9 | fixed. Confirmation updates the mounted screen without jumping to the pause route. |
 | B.10 | not fixed: wording and installer settings already met the brief. |
 | Pending state duplicated in DOM | fixed. The service model drives the pending control and guards repeated activation. |
@@ -96,6 +96,8 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 
 ## Verification
 
-- All 20 Node tests passed. `npm run typecheck` and TypeScript emission passed with cached TypeScript 5.9.3. Rust formatting and offline locked Cargo manifest metadata checks passed.
+- After deleting `node_modules`, `npm ci` with Node.js 24.21.0 and npm 11.19.0 reported `added 5 packages, and audited 6 packages in 908ms` and `found 0 vulnerabilities`. The lockfile includes optional CLI binaries for other platforms, including Linux RISC-V in 2.11.5.
+- `npm test` passed all 20 tests. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
+- Earlier Rust formatting and offline locked Cargo manifest metadata checks passed.
 - Firefox checked the emitted frontend at five viewport sizes from 320 to 1,320 CSS pixels wide, including 400×300 for the effective area of the minimum window at 200% zoom. Checks covered route overflow, badge visibility, keyboard navigation and copy, measured header offsets and in-place pause confirmation and timeout. The browser used fallback fonts.
-- Dependency installation, lockfile regeneration, the packaged fonts and native compilation remain unverified. Native zoom and clipboard behavior and spoken announcements with a screen reader still need native testing. Operator CLI strings were checked as display text. No CLI command or live daemon operation was exercised.
+- Native Tauri compilation was skipped because the system WebKit2GTK libraries are missing. Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts remain unverified. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.
