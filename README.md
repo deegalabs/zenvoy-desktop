@@ -18,7 +18,7 @@ The pause button, payment history and policy view are a mock of a planned operat
 With Node 24, run the tests directly from the repository root. They use Node’s TypeScript support and require no installed packages.
 
 ```sh
-node --test
+node --test --test-isolation=none --test-timeout=5000 --test-force-exit
 ```
 
 ## Build and run

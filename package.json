@@ -6,7 +6,7 @@
   "scripts": {
     "build": "tsc && node scripts/assets.mjs",
     "tauri": "tauri",
-    "test": "node --test",
+    "test": "node --test --test-isolation=none --test-timeout=5000 --test-force-exit",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
