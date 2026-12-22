@@ -62,7 +62,7 @@ export interface Session {
 
 function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement) {
   const state = current === "setup" ? "Setup" : current === "locked" ? "Not reachable"
-    : current === "paused" ? "Paused" : session.service.status;
+    : current === "paused" && session.service.status === "Active" ? "Paused" : session.service.status;
   const symbols = {
     Setup: "clock", "Not reachable": "unknown", Paused: "paused", Active: "active", "Pause requested": "clock",
   } as const satisfies Record<typeof state, Icon>;

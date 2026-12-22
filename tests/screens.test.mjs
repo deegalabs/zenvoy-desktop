@@ -102,6 +102,9 @@ test("the pause action becomes unavailable while awaiting confirmation and stays
   const confirmation = button.onclick();
   assert.equal(action().textContent, "Pause requested");
   assert.ok(action().children.find(node => node.name === "button").disabled);
+  const pending = render("paused", { service, requestPause: assert.fail });
+  const heading = [...pending.elements()].find(node => node.name === "h1");
+  assert.equal(heading.textContent, "Pause requested");
   t.mock.timers.runAll();
   await confirmation;
   assert.equal(action().textContent, "Paused");

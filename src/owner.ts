@@ -137,6 +137,11 @@ export function unreachable(session: Session) {
 }
 
 export function paused(session: Session) {
+  if (session.service.status === "Pause requested") {
+    return panel("paused", session, h("section", "context",
+      indicator("clock"), h("h1", "", session.service.status),
+      p("Waiting for the daemon to confirm the pause.", "lead")));
+  }
   return panel("paused", session, h("section", "context",
     indicator("paused"), div("label accent", (session.service.reason ?? pauseReason) + "  /  Testnet"),
     h("h1", "", screens.paused),
