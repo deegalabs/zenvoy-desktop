@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  screens, screenFromHash, requests, policy, left, spent, manualPreview,
-  segmentSize, validCap, zats, deploymentChecks,
+  screens, screenFromHash, requests, policy, left, spent, policyHash,
+  segmentSize, validCap, zats, deploymentChecks, setupSteps, MockService, confirmationDelay,
 } from "../src/mock/model.ts";
 import { states, diagnostics, refusals, exampleResponse, apiErrors } from "../src/mock/states.ts";
 
@@ -19,14 +20,38 @@ test("all snapshots and state links resolve, unknown fragments fall back to over
 test("only paid requests count towards the rolling budget", () => {
   assert.deepEqual(requests.map(row => row.details), ["denied", "payment", null]);
   assert.equal(requests[0].decision, "Refused");
-  assert.equal(manualPreview, 25_000);
   assert.equal(spent, 100_000);
   assert.equal(spent / segmentSize, 10);
   assert.equal(policy.daily / segmentSize, 30);
   assert.equal(zats(left), "200,000 zats");
   assert.equal(policy.perCall, 60_000);
   assert.match(policy.pin, /^utest1[a-z0-9]+$/);
-  assert.deepEqual(deploymentChecks.filter(row => row[2] !== "Pass").map(row => row[0]), ["No path to root"]);
+  assert.equal(policyHash, createHash("sha256").update(JSON.stringify(policy)).digest("hex"));
+});
+
+test("setup instructions and deployment requirements contain no observed results", () => {
+  assert.equal(setupSteps.length, 5);
+  assert.equal(deploymentChecks.length, 4);
+  for (const row of [...setupSteps, ...deploymentChecks]) assert.equal(row.length, 2);
+});
+
+test("a fixed-reason pause stays pending until the mock confirms it", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const service = new MockService();
+  assert.equal(service.status, "Active");
+  assert.equal(service.reason, null);
+  const confirmation = service.pause();
+  assert.equal(service.status, "Pause requested");
+  assert.equal(service.reason, "Owner action");
+  t.mock.timers.tick(confirmationDelay - 1);
+  await service.pause();
+  assert.equal(service.status, "Pause requested");
+  t.mock.timers.tick(1);
+  await confirmation;
+  assert.equal(service.status, "Paused");
+  await service.pause();
+  assert.equal(service.status, "Paused");
+  assert.equal(service.reason, "Owner action");
 });
 
 test("agent fixtures preserve exact codes and expose no operator details", () => {

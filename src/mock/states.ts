@@ -5,7 +5,7 @@ export const states = [
   ["Empty", "No requests yet", "The service is ready. Use test coins for the first paid request.", "View agent guide", "agent"],
   ["Error", "Connection lost", "The daemon may still be spending. Pause on the service host if needed.", "Open pause guide", "terminal"],
   ["Paused", "New payments blocked", "Approved payments can still complete. Resume in the owner terminal.", "Review pause", "paused"],
-  ["Locked", "Wallet needs unlock", "Requests are refused. Enter the passphrase in the owner terminal after restart.", "Unlock instructions", "locked"],
+  ["Not reachable", "Service unavailable", "The service may be stopped, locked or not configured.", "View service state", "locked"],
   ["Pending", "Waiting for the seller", "50,000 zats were sent. Wait for the response. Do not pay again.", "View delivery guidance", "agent"],
   ["Unknown outcome", "Send status unknown", "The service stopped responding. Check whether 50,000 zats left the wallet. Do not resend.", "Review ledger commands", "terminal"],
   ["No content", "Paid without delivery", "The payment counts against your budget. Contact the seller before trying again.", "Review payment history", "overview"],

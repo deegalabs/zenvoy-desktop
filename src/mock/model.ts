@@ -5,7 +5,7 @@ export const screens = {
   denied: "Payee mismatch",
   policy: "Policy & checks",
   setup: "Prepare your first payment",
-  locked: "Wallet locked",
+  locked: "Not reachable",
   paused: "Spending paused",
   states: "Service and payment states",
   agent: "Agent API",
@@ -29,7 +29,8 @@ export const policy = {
 } as const;
 
 export const walletBalance = 9_850_000;
-export const manualPreview = 25_000;
+// SHA-256 of JSON.stringify(policy), for comparison in this preview only.
+export const policyHash = "bec5e43e6f98640956ef66b68587da3704880854e48d6c630142bb0bea240b5e";
 export const requests = [
   { time: "17:03", amount: 50_000, decision: "Refused", details: "denied" },
   { time: "16:55", amount: 50_000, decision: "Paid", details: "payment" },
@@ -54,49 +55,38 @@ export function validCap(input: string) {
 }
 
 export const deploymentChecks = [
-  ["Native Linux host", "WSL excluded", "Pass"],
-  ["Separate OS accounts", "Agent and service users differ", "Pass"],
-  ["No path to root", "Review privileges and Docker access", "Not checked"],
-  ["Service files", "Agent cannot modify policy or ledger", "Pass"],
+  ["Native Linux host", "Exclude WSL."],
+  ["Separate OS accounts", "Use different agent and service users."],
+  ["No path to root", "Review privileges and Docker access."],
+  ["Service files", "Prevent the agent from modifying the policy or ledger."],
 ] as const;
 
 export const setupSteps = [
-  ["Separate the accounts", "Native Linux, separate agent and service users. No path to root for the agent. WSL is excluded."],
-  ["Back up the wallet", "Wallet created. Recovery words saved offline."],
+  ["Separate the accounts", "Use native Linux and separate agent and service users. Give the agent no path to root. WSL is excluded."],
+  ["Back up the wallet", "Create the wallet and save the recovery words offline."],
   ["Set the first rule", "Choose a seller and pin its address."],
-  ["Unlock and fund", "Enter the passphrase in the terminal and send test coins."],
+  ["Unlock and fund", "Unlock in the terminal and fund the wallet with test coins."],
   ["Try a paid request", "Check a success and a refusal."],
 ] as const;
-export const currentStep = 3;
 
-export const history = {
-  payment: [
-    ["HTTP 402 received", "The site and the pinned address matched.", "check"],
-    ["Policy approved", zats(requests[1].amount) + " fit both the per-call cap and remaining daily budget.", "check"],
-    ["Shielded payment sent", "The daemon signed and broadcast the payment. It cannot be recalled.", "check"],
-    ["Content delivered", "The agent received the paid response.", "check"],
-  ],
-  denied: [
-    ["HTTP 402 received", "The requested site is on the allowlist.", "check"],
-    ["Address check failed", "The requested address differs from the pinned address.", "refused"],
-    ["Spending checks skipped", "No amount was reserved.", "minus"],
-    ["Stopped before signing", "The agent received a refusal.", "minus"],
-  ],
-} as const;
+export const pauseReason = "Owner action";
+export const confirmationDelay = 1500;
 
-export const serviceExamples = {
-  locked: {
-    context: "Service restarted",
-    description: "The daemon needs your passphrase after each restart. New requests are refused and won’t be queued.",
-    action: "Unlock in the owner terminal",
-    instruction: "Run the unlock command on the service host. Enter the passphrase there. The panel never asks for it.",
-    command: "sudo zenvoyd unlock-service",
-  },
-  paused: {
-    context: "Owner action",
-    description: "The daemon refuses new payments. Payments approved before the pause can still complete.",
-    action: "Resume in the owner terminal",
-    instruction: "Use your passphrase in the terminal, then restart and unlock the daemon. Your existing rules still apply.",
-    command: "zenvoyd resume",
-  },
-} as const;
+export class MockService {
+  #status: "Active" | "Pause requested" | "Paused" = "Active";
+
+  get status() {
+    return this.#status;
+  }
+
+  get reason() {
+    return this.#status === "Active" ? null : pauseReason;
+  }
+
+  async pause() {
+    if (this.#status !== "Active") return;
+    this.#status = "Pause requested";
+    await new Promise(resolve => setTimeout(resolve, confirmationDelay));
+    this.#status = "Paused";
+  }
+}
