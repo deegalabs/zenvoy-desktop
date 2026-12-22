@@ -212,6 +212,12 @@
 .indicator svg {
   grid-area: 1 / 1;
 }
+.pause-instructions {
+  width: 100%;
+}
+.pause-instructions:empty {
+  display: none;
+}
 .context .panel {
   width: 100%;
   text-align: left;

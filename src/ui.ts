@@ -57,8 +57,8 @@ export function tag(text: keyof typeof tags) {
   return span(("tag " + variant).trim(), icon(symbol, 16), text);
 }
 
-export function title(text: string, description: string, action: Child, sheet = false) {
-  return div(sheet ? "top" : "split title", div("", h("h1", "", text), p(description)), action);
+export function title(text: string, description: string | HTMLParagraphElement, action: Child, sheet = false) {
+  return div(sheet ? "top" : "split title", div("", h("h1", "", text), typeof description === "string" ? p(description) : description), action);
 }
 
 export function address(caption: string) {

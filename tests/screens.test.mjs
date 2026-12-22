@@ -13,7 +13,14 @@ class Element {
   setAttribute(key, value) { this.attributes.set(key.toLowerCase(), String(value)); }
   append(...nodes) { this.children.push(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
-  prepend(...nodes) { this.children.unshift(...nodes); }
+  prepend(...nodes) {
+    this.children.unshift(...nodes);
+    for (const node of nodes) if (node instanceof Element) node.parent = this;
+  }
+  remove() {
+    if (this.parent) this.parent.children = this.parent.children.filter(node => node !== this);
+  }
+  focus() { document.activeElement = this; }
   set textContent(text) { this.children = [text]; }
   get textContent() {
     return this.children.map(child => typeof child === "string" ? child : child.textContent).join("");
@@ -38,10 +45,14 @@ globalThis.document = {
   createElementNS: (_, name) => new Element(name),
 };
 
-const session = { service: new MockService(), requestPause: assert.fail };
+function newSession(service = new MockService()) {
+  return { service, signal: new AbortController().signal };
+}
+// Each standalone render has the same lifetime as a view in the app.
+const snapshot = screen => render(screen, newSession());
 
 test("the entire locked screen is status and terminal text with no input or editable surface", () => {
-  const view = render("locked", session);
+  const view = snapshot("locked");
   for (const node of view.elements()) {
     assert.doesNotMatch(node.name, /^(input|textarea|select|button|form)$/);
     assert.ok(!node.attributes.has("contenteditable"));
@@ -57,17 +68,17 @@ test("the entire locked screen is status and terminal text with no input or edit
 });
 
 test("deployment requirements and first run show no invented observations", () => {
-  const view = render("policy", session);
+  const view = snapshot("policy");
   assert.ok(view.textContent.includes(policyHash));
   assert.equal(view.textContent.match(/Not checked/g)?.length, 4);
   assert.match(view.textContent, /sudo \/usr\/local\/bin\/zenvoyd doctor/);
   assert.match(view.textContent, /Run as root.*absolute path.*example.*exit code is 0/);
   assert.doesNotMatch(view.textContent, /\bPass\b|Last run/);
-  assert.doesNotMatch(render("setup", session).textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
+  assert.doesNotMatch(snapshot("setup").textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
 });
 
 test("a payment detail cannot submit or repeat a payment", () => {
-  const view = render("payment", session);
+  const view = snapshot("payment");
   assert.match(view.textContent, /Paid and delivered/);
   assert.doesNotMatch(view.textContent, /manual|confirm/i);
   assert.match(view.textContent, /Fee ceiling25,000 zatsCounted against budget75,000 zats/);
@@ -75,13 +86,13 @@ test("a payment detail cannot submit or repeat a payment", () => {
     if (node.name === "dialog") assert.equal(node.className, "directory");
     if (node.name === "button") assert.ok(["Close", "Documentation", "Mock data", "Pause spending"].includes(node.textContent));
   }
-  const refusal = render("denied", session);
+  const refusal = snapshot("denied");
   assert.ok(refusal.textContent.includes("payee_mismatchpayment refused by the operator's spending policy"));
 });
 
 test("all routes have a visible badge, one heading and only internal navigation", () => {
   for (const id of Object.keys(screens)) {
-    const view = render(id, session);
+    const view = snapshot(id);
     const nodes = [...view.elements()];
     assert.equal(nodes.filter(node => node.name === "h1").length, 1, id);
     const header = nodes.find(node => node.name === "header");
@@ -98,27 +109,34 @@ test("all routes have a visible badge, one heading and only internal navigation"
   }
 });
 
-test("the pause action becomes unavailable while awaiting confirmation and stays paused", async t => {
+test("pause updates one mounted view, keeps focus and links to the confirmed status", async t => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
-  const service = new MockService();
-  const view = () => render("overview", { service, requestPause: () => service.pause() });
-  const action = () => [...view().elements()].find(node => node.className === "row actions");
-  const button = action().children.find(node => node.name === "button");
+  const session = newSession();
+  const active = render("paused", session);
+  assert.doesNotMatch(active.textContent, /paused|zenvoyd resume/i);
+  const view = render("overview", session);
+  const action = [...view.elements()].find(node => node.className === "row actions");
+  const button = action.children.find(node => node.name === "button");
   assert.equal(button.textContent, "Pause spending");
   const confirmation = button.onclick();
-  assert.equal(action().textContent, "Pause requested");
-  assert.ok(action().children.find(node => node.name === "button").disabled);
-  const pending = render("paused", { service, requestPause: assert.fail });
-  const heading = [...pending.elements()].find(node => node.name === "h1");
+  assert.equal(action.textContent, "Pause requested");
+  assert.equal(button.attributes.get("aria-disabled"), "true");
+  assert.equal(document.activeElement, button);
+  assert.equal(button.onclick(), undefined);
+  assert.match(view.textContent, /Waiting for the daemon/);
+  const heading = [...active.elements()].find(node => node.name === "h1");
   assert.equal(heading.textContent, "Pause requested");
   t.mock.timers.runAll();
   await confirmation;
-  assert.equal(action().textContent, "Paused");
-  assert.ok(!action().children.some(node => node.name === "button"));
+  assert.equal(action.textContent, "Paused");
+  assert.equal(document.activeElement.href, "#paused");
+  assert.equal(heading.textContent, "Spending paused");
+  assert.match(active.textContent, /Stop the daemon first.*zenvoyd resume/);
+  assert.equal([...active.elements()].find(node => node.textContent === "Check status").href, "#overview");
 });
 
 test("agent JSON preserves the refusal and contains no operator policy details", () => {
-  const blocks = [...render("agent", session).elements()]
+  const blocks = [...snapshot("agent").elements()]
     .filter(node => node.name === "pre").map(node => JSON.parse(node.textContent));
   assert.deepEqual(blocks, [
     { id: 7, method: "pay_and_fetch", params: { url: "https://api.example.com/report", method: "GET" } },
@@ -127,7 +145,7 @@ test("agent JSON preserves the refusal and contains no operator policy details",
 });
 
 test("operator commands stay text and the only alternate network is an opt-in label", () => {
-  const commands = render("terminal", session);
+  const commands = snapshot("terminal");
   const reference = [...commands.elements()].find(node => node.className === "terminal-only");
   assert.match(reference.textContent, /Terminal only/);
   assert.match(reference.textContent, /sudo zenvoyd --dir \/var\/lib\/zenvoy\/testnet unlock-service/);
@@ -140,7 +158,7 @@ test("operator commands stay text and the only alternate network is an opt-in la
   for (const node of reference.elements()) assert.doesNotMatch(node.name, /^(button|a|input|form)$/);
 
   for (const id of Object.keys(screens)) {
-    const view = render(id, session);
+    const view = snapshot(id);
     assert.match(view.textContent, /Testnet/);
     if (id === "components") {
       const label = [...view.elements()].find(node => node.textContent === "Mainnet · Opt-in · Real funds");
@@ -153,7 +171,7 @@ test("operator commands stay text and the only alternate network is an opt-in la
 
 test("the rail opens the payments list and distinguishes sections from current pages", () => {
   for (const screen of ["payments", "payment", "denied", "locked", "paused"]) {
-    const nodes = [...render(screen, session).elements()];
+    const nodes = [...snapshot(screen).elements()];
     const nav = nodes.filter(node => node.className === "nav-item");
     assert.equal(nav.find(node => node.textContent === "Payments").href, "#payments");
     const current = nav.find(node => node.attributes.has("aria-current"));

@@ -1,11 +1,11 @@
 import { dial, icon, type Icon } from "./icons.ts";
 import { commands, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
 import {
-  budgetCharge, deploymentChecks, left, number, pauseReason, policy, policyHash, requests,
+  budgetCharge, deploymentChecks, left, number, policy, policyHash, requests,
   screens, setupSteps, spent, walletBalance, zats,
 } from "./mock/model.ts";
 import { exampleResponse } from "./mock/states.ts";
-import { panel, type Session } from "./shell.ts";
+import { panel, watchStatus, type Session } from "./shell.ts";
 import {
   address, div, h, heading, label, link, meta, meter, more, p, span, table,
   tag, tile, title, track, wire,
@@ -32,11 +32,14 @@ export function payments(session: Session) {
 }
 
 export function overview(session: Session) {
-  const description = {
-    Active: "New requests can be paid if every policy check passes.",
-    "Pause requested": "Waiting for the daemon to confirm the pause.",
-    Paused: "The daemon refuses new payments. Approved payments can still complete.",
-  }[session.service.status];
+  const description = p("");
+  watchStatus(session, status => {
+    description.textContent = {
+      Active: "New requests can be paid if every policy check passes.",
+      "Pause requested": "Waiting for the daemon to confirm the pause.",
+      Paused: "The daemon refuses new payments. Approved payments can still complete.",
+    }[status];
+  });
   const budget = h("section", "panel stack budget",
     div("split", div("label kicker", "Available to spend"), span("muted small", "Rolling 24 hours")),
     div("amt", number(left) + " ", h("small", "", "zats left")), meter(),
@@ -151,18 +154,29 @@ export function unreachable(session: Session) {
 }
 
 export function paused(session: Session) {
-  if (session.service.status === "Pause requested") {
-    return panel("paused", session, h("section", "context",
-      indicator("clock"), h("h1", "", session.service.status),
-      p("Waiting for the daemon to confirm the pause.", "lead")));
-  }
+  const symbol = div("");
+  const headingText = h("h1", "");
+  const description = p("", "lead");
+  const instructions = div("stack pause-instructions");
+  const context = div("label accent", "Local service  /  Testnet");
+  watchStatus(session, status => {
+    const messages = {
+      Active: ["Spending active", "No pause has been requested. Choose Pause spending to request a pause.", "active"],
+      "Pause requested": [status, "Waiting for the daemon to confirm the pause.", "clock"],
+      Paused: ["Spending paused", "New payments are blocked. Payments approved before the pause can still complete.", "paused"],
+    } as const satisfies Record<typeof status, readonly [string, string, Icon]>;
+    const [name, detail, glyph] = messages[status];
+    symbol.replaceChildren(indicator(glyph));
+    headingText.textContent = name;
+    description.textContent = detail;
+    if (status === "Paused") {
+      context.textContent = session.service.reason + "  /  Testnet";
+      instructions.append(div("panel stack gap-16",
+        div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
+        p(resumeAdvice), div("command", label("Terminal only"), h("code", "", commands.resume))));
+    }
+  });
   return panel("paused", session, h("section", "context",
-    indicator("paused"), div("label accent", (session.service.reason ?? pauseReason) + "  /  Testnet"),
-    h("h1", "", screens.paused),
-    p("The daemon refuses new payments. Payments approved before the pause can still complete.", "lead"),
-    div("panel stack gap-16",
-      div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
-      p(resumeAdvice),
-      div("command", label("Terminal only"), h("code", "", commands.resume))),
-    div("row gap-24", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands"))));
+    symbol, context, headingText, description, instructions,
+    div("row gap-24 wrap", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands"))));
 }

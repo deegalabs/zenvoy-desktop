@@ -1,5 +1,5 @@
-import { icon, type Icon } from "./icons.ts";
-import { screens, type Screen, type MockService } from "./mock/model.ts";
+import { icon } from "./icons.ts";
+import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
 import { button, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
 type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused";
@@ -57,45 +57,69 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
 
 export interface Session {
   service: MockService;
-  requestPause: () => void;
+  signal: AbortSignal;
+}
+
+export function watchStatus({ service, signal }: Session, update: (status: ServiceStatus) => void) {
+  update(service.status);
+  service.addEventListener("change", () => update(service.status), { signal });
+}
+
+function serviceActions(current: Panel, session: Session) {
+  const actions = div("row actions");
+  if (current === "setup") {
+    actions.append(span("small muted checklist", "Operator checklist"), h("b", "row", icon("clock"), "Setup"));
+    return actions;
+  }
+  if (current === "locked") {
+    actions.append(h("b", "row", icon("unknown"), "Not reachable"));
+    return actions;
+  }
+
+  const active = h("b", "row", icon("active"), "Active");
+  const pause = button("btn light", icon("pause"), "Pause spending");
+  pause.onclick = () => {
+    if (session.service.status !== "Active") return;
+    pause.focus();
+    return session.service.pause();
+  };
+  actions.append(pause);
+  watchStatus(session, status => {
+    if (status === "Active") {
+      actions.prepend(active);
+    } else if (status === "Pause requested") {
+      // Keep the focused button connected and block repeat activation.
+      active.remove();
+      pause.setAttribute("aria-disabled", "true");
+      pause.replaceChildren(icon("clock"), status);
+    } else {
+      const symbol = icon("paused");
+      const result = current === "paused"
+        ? h("b", "row", symbol, status)
+        : link("paused", "link", symbol, status);
+      const restoreFocus = document.activeElement === pause;
+      if (current === "paused") result.tabIndex = -1;
+      actions.replaceChildren(result);
+      if (restoreFocus) result.focus();
+    }
+  });
+  return actions;
 }
 
 function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement) {
-  const state = current === "setup" ? "Setup" : current === "locked" ? "Not reachable"
-    : current === "paused" && session.service.status === "Active" ? "Paused" : session.service.status;
-  const symbols = {
-    Setup: "clock", "Not reachable": "unknown", Paused: "paused", Active: "active", "Pause requested": "clock",
-  } as const satisfies Record<typeof state, Icon>;
-  const actions = div("row actions");
-  actions.setAttribute("role", "status");
-  if (current === "setup") actions.append(span("small muted checklist", "Operator checklist"));
-  const pending = state === "Pause requested";
-  if (!pending) {
-    actions.append(state === "Paused" && current !== "paused"
-      ? link("paused", "link", icon(symbols[state]), state)
-      : h("b", "row", icon(symbols[state]), state));
-  }
-  if (pending || state === "Active") {
-    const pause = button("btn light", icon(pending ? "clock" : "pause"),
-      pending ? state : "Pause spending");
-    pause.disabled = pending;
-    pause.onclick = session.requestPause;
-    actions.append(pause);
-  }
   return h("header", "bar split",
     div("row service", tag("Testnet"), dialog ? picker(dialog) : span("tag current", "Mock data"),
       span("small muted daemon", "Local service  /  ", span("mono paper", "zenvoyd"))),
-    actions);
+    serviceActions(current, session));
 }
 
 export function panel(current: Panel, session: Session, ...children: Node[]) {
   const dialog = current === "locked" ? undefined : directory(current);
   const main = h("main", "", serviceBar(current, session, dialog), div("screen " + current, ...children));
-  main.tabIndex = -1;
   const skip = link(current, "skip", "Skip to panel content");
   skip.onclick = event => {
     event.preventDefault();
-    main.focus();
+    main.querySelector("h1")?.focus();
   };
   const view = div("window", skip, rail(current, dialog), main);
   if (dialog) view.append(dialog);

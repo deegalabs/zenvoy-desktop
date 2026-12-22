@@ -9,7 +9,8 @@ export function serviceStates() {
   const cards = states.map(([status, name, detail, action, target]) => {
     return h("section", "stack panel state",
       div("split wrap", tag(status), span("mono mini muted", "Testnet")),
-      heading(name), p(detail), div("push", link(target, "link", action)));
+      heading(name), p(detail),
+      div("push", link(target, "link", action)));
   });
   return sheet("states",
     title(screens.states, "Testnet · Operator only · Hide totals until the service verifies the ledger.",
