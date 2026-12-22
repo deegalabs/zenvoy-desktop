@@ -17,7 +17,7 @@ export const commands = {
   send: `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`,
 } as const;
 
-export const signalAdvice = "The USR1 signal must be sent by root or the service account's owner.";
+export const signalAdvice = "The USR1 signal must be sent by the daemon's OS user or root.";
 export const doctorAdvice = "Run as root from the operator’s login, never through the agent. Use the absolute path of the installed binary. The path shown is an example. Unless the exit code is 0, isolation is not proven.";
 export const resumeAdvice = "Stop the daemon first. Run the resume command with your passphrase in the terminal, then start and unlock the daemon.";
 
