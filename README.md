@@ -1,15 +1,15 @@
 # Zenvoy402 desktop preview
 
-A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can ask a local daemon to pay an HTTP 402 challenge with shielded Zcash. The owner controls the spending key and policy.
+A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can ask a local daemon to pay an HTTP 402 challenge with shielded Zcash. The operator controls the spending key and policy.
 
 This preview runs entirely on sample testnet data. It never contacts a daemon, reads a wallet, executes a command or moves funds. It has no credential prompt. The request URL, address, policy hash, ledger, balances, service states and terminal examples are fixtures.
 
 ## Explore the mock
 
-- Start at **Overview**. Open **View refusal** or **View payment** in Recent requests to compare guard decisions. **Policy & checks** shows the running policy fixture and its hash.
-- Use **Mock data** to browse all 12 screens, including the agent response, owner command reference and design sheets. **Not reachable** has a static badge and navigation links only.
-- **Pause spending** shows **Pause requested** for 1.5 seconds before the simulated confirmation. The pause persists across navigation for this session. Reopening the app starts a fresh session.
-- First run and deployment checks are instructions. The cap field in **Controls and feedback** is an isolated validation example. It never changes the policy.
+- Start at **Overview**. Open **Payments** for the full list or choose **View refusal** or **View payment** in Recent requests. **Policy & checks** shows the running policy fixture and its hash.
+- Use **Mock data** to browse all 14 screens, including the agent response, operator command reference and design sheets. **Not reachable** has a static badge, terminal references with Copy buttons, and navigation links.
+- **Pause spending** shows **Pause requested** for 1.5 seconds before the simulated confirmation. For a request that times out after 5 seconds, open **Pause timeout example** from the screen directory, then choose **Pause spending**. The result persists across navigation for the session.
+- **Menu** opens the navigation in narrow windows. First run, deployment checks and **Controls and feedback** are reference screens.
 
 ## Test offline
 
@@ -33,4 +33,4 @@ Launch `src-tauri/target/release/zenvoy-desktop` or `zenvoy-desktop.exe` on Wind
 
 For frontend work, `npm run build` compiles TypeScript and copies the styles, artwork, fonts and font licenses to `dist/`. The application uses native DOM elements, local assets and fragment navigation. It has no runtime npm dependencies.
 
-See [BUILD-NOTES.md](BUILD-NOTES.md) for the board changes, command assumptions and offline verification limits.
+See [BUILD-NOTES.md](BUILD-NOTES.md) for the board changes, audit findings and verification limits.
