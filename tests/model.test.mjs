@@ -58,7 +58,11 @@ test("a fixed-reason pause stays pending until the mock confirms it", async t =>
 test("agent fixtures preserve exact codes and expose no operator details", () => {
   const message = "payment refused by the operator's spending policy";
   assert.equal(diagnostics.length, 6);
-  assert.deepEqual(refusals, ["payee_mismatch", "budget_exhausted", "paused"].map(code => ({ code, message })));
+  assert.deepEqual(refusals, [
+    { code: "payee_mismatch", message },
+    { code: "budget_exhausted", message },
+    { code: "paused", message: "the request was refused by the operator's policy" },
+  ]);
   assert.deepEqual(exampleResponse, { id: 7, ok: false, error: { code: "payee_mismatch", message, retryable: false, owner_action: true } });
   assert.deepEqual(apiErrors.map(([code]) => code),
     ["not_accepted", "fetch_failed", "busy", "too_many_requests", "invalid_request"]);

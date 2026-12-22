@@ -24,7 +24,7 @@ export function serviceStates() {
       h("section", "panel stack gap-16", heading("What the agent receives"),
         p("Forward the response unchanged. Keep rule details in the operator panel. Never reconstruct the code from a diagnosis."),
         wire(refusals[0]),
-        h("p", "small muted", "Other policy refusals · Each code carries the same message. See the error codes in the ",
+        h("p", "small muted", "A pause can block the request before the daemon contacts the seller. See the error codes in the ",
           link("agent", "inline-link", "Agent API docs"), "."),
         ...refusals.slice(1).map(item => wire(item)))));
 }
@@ -51,7 +51,7 @@ export function agent() {
       h("section", "stack gap-20", heading("Handle the response"),
         p("On success, use the returned content. Keep the payment reference for reconciliation."),
         div("panel stack gap-16", div("row", tag("Refused"), h("b", "", "Stop the request")),
-          p("Forward the stable code and exact message. Every policy refusal uses the same message. Do not infer or expose the reason."),
+          p("Forward the stable code and exact message. Do not infer or expose the reason."),
           wire(exampleResponse.error)),
         heading("Other API errors"),
         div("", ...apiErrors.map(([code, detail]) =>

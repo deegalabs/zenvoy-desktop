@@ -27,7 +27,7 @@ const message = "payment refused by the operator's spending policy";
 export const refusals = [
   { code: "payee_mismatch", message },
   { code: "budget_exhausted", message },
-  { code: "paused", message },
+  { code: "paused", message: "the request was refused by the operator's policy" },
 ] as const;
 
 export const exampleRequest = {

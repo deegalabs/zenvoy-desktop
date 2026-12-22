@@ -284,6 +284,14 @@ test("the timeout scenario stays unconfirmed and gives the running daemon instru
   assert.equal(session.service.status, "Pause not confirmed");
 });
 
+test("refusal guidance preserves the distinct pre-request pause message", () => {
+  const states = snapshot("states").textContent;
+  assert.ok(states.includes("pausedthe request was refused by the operator's policy"));
+  for (const text of [states, snapshot("agent").textContent]) {
+    assert.doesNotMatch(text, /same message/i);
+  }
+});
+
 test("agent JSON preserves the refusal and contains no operator policy details", () => {
   const blocks = [...snapshot("agent").elements()]
     .filter(node => node.name === "pre").map(node => JSON.parse(node.textContent));
