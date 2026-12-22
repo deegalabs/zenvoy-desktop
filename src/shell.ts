@@ -1,7 +1,7 @@
 import { icon } from "./icons.ts";
 import { commands } from "./mock/commands.ts";
 import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
-import { button, div, h, label, link, logo, more, span, tag } from "./ui.ts";
+import { button, command, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
 type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused" | "timeout";
 type Sheet = Exclude<Screen, Panel>;
@@ -122,7 +122,7 @@ export function panel(current: Panel, session: Session, ...children: Node[]) {
       if (status === "Pause not confirmed") {
         content.prepend(div("command warning", icon("warning"),
           "The daemon may still be spending. Signal it as the service user on the host.",
-          h("code", "", commands.signal)));
+          command(commands.signal)));
       }
     });
   }

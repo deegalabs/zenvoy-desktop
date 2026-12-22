@@ -3,14 +3,14 @@ import { commands, doctorAdvice, operations, resumeAdvice, terminalOnly, walletS
 import { screens } from "./mock/model.ts";
 import { apiErrors, diagnostics, exampleRequest, exampleResponse, refusals, states } from "./mock/states.ts";
 import { sheet } from "./shell.ts";
-import { div, h, heading, label, link, more, p, span, tag, tile, title, wire } from "./ui.ts";
+import { command, div, h, heading, label, link, more, p, span, tag, tile, title, wire } from "./ui.ts";
 
 export function serviceStates() {
   const cards = states.map(([status, name, detail, action, target]) => {
     return h("section", "stack panel state",
       div("split wrap", tag(status), span("mono mini muted", "Testnet")),
       heading(name), p(detail),
-      ...(status === "Pause not confirmed" ? [h("code", "accent", commands.signal)] : []),
+      ...(status === "Pause not confirmed" ? [command(commands.signal, "accent")] : []),
       div("push", link(target, "link", action)));
   });
   return sheet("states",
@@ -29,9 +29,9 @@ export function serviceStates() {
         ...refusals.slice(1).map(item => wire(item)))));
 }
 
-function consoleBlock(symbol: Icon, name: string, context: string, pre: HTMLPreElement) {
+function consoleBlock(symbol: Icon, name: string, context: string, body: HTMLElement) {
   return div("console",
-    div("split console-title", div("row", icon(symbol), span("mono small", name)), label(context)), pre);
+    div("split console-title", div("row", icon(symbol), span("mono small", name)), label(context)), body);
 }
 
 function jsonBlock(name: string, value: object, highlight: string) {
@@ -63,12 +63,8 @@ export function agent() {
 }
 
 function commandBlock(name: string, context: string, lines: string[]) {
-  const pre = h("pre", "");
-  lines.forEach((line, i) => {
-    if (i) pre.append("\n");
-    if (line) pre.append(span(line.startsWith("#") ? "muted" : "cmd", line));
-  });
-  return consoleBlock("terminal", name, context, pre);
+  const examples = lines.map(line => line.startsWith("#") ? p(line.slice(2), "muted small") : command(line, "cmd"));
+  return consoleBlock("terminal", name, context, div("stack commands", ...examples));
 }
 
 function detail(symbol: Icon, name: string, ...body: (string | Node)[]) {
@@ -93,10 +89,10 @@ export function terminal() {
           "Send test coins to the address shown in the terminal. Wait for spendable notes before requesting a paid page."),
         detail("paused", "Resume after a pause", resumeAdvice),
         div("panel stack", div("split", heading("After a testnet restart"), icon("lock", 24)),
-          h("pre", "cmd", commands.unlock),
+          command(commands.unlock, "cmd"),
           p("Use the administrator terminal on the service host. Unlocking requires the operator’s passphrase at each start.", "small")))),
     h("section", "terminal-only", heading("Terminal only"),
       p("Deployment checks · " + doctorAdvice, "small"),
-      div("grid", ...terminalOnly.map(([name, command]) =>
-        div("stack rule gap-8", label(name), h("code", "mono", command))))));
+      div("grid", ...terminalOnly.map(([name, text]) =>
+        div("stack rule gap-8", label(name), command(text, "mono"))))));
 }

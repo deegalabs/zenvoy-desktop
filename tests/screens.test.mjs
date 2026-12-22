@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MockService, pauseTimeout, policyHash, screens } from "../src/mock/model.ts";
+import { MockService, pauseTimeout, policy, policyHash, screens } from "../src/mock/model.ts";
+import { commands } from "../src/mock/commands.ts";
 import { render } from "../src/screens.ts";
 
 // A recording DOM lets Node execute the same renderers as the webview, including
@@ -54,7 +55,12 @@ const snapshot = screen => render(screen, newSession());
 test("the entire locked screen is status and terminal text with no input or editable surface", () => {
   const view = snapshot("locked");
   for (const node of view.elements()) {
-    assert.doesNotMatch(node.name, /^(input|textarea|select|button|form)$/);
+    assert.doesNotMatch(node.name, /^(input|textarea|select|form)$/);
+    if (node.name === "button") {
+      assert.equal(node.type, "button");
+      assert.equal(node.textContent, "Copy");
+      assert.equal(node.attributes.get("aria-label"), "Copy command");
+    }
     assert.ok(!node.attributes.has("contenteditable"));
     assert.ok(!("contentEditable" in node));
     assert.ok(!("contenteditable" in node));
@@ -84,7 +90,7 @@ test("a payment detail cannot submit or repeat a payment", () => {
   assert.match(view.textContent, /Fee ceiling25,000 zatsCounted against budget75,000 zats/);
   for (const node of view.elements()) {
     if (node.name === "dialog") assert.equal(node.className, "directory");
-    if (node.name === "button") assert.ok(["Close", "Documentation", "Mock data", "Pause spending"].includes(node.textContent));
+    if (node.name === "button") assert.ok(["Close", "Documentation", "Mock data", "Pause spending", "Copy"].includes(node.textContent));
   }
   const refusal = snapshot("denied");
   assert.ok(refusal.textContent.includes("payee_mismatchpayment refused by the operator's spending policy"));
@@ -178,7 +184,10 @@ test("operator commands stay text and the only alternate network is an opt-in la
   assert.match(commands.textContent, /Stop the daemon first.*start and unlock/);
   assert.match(reference.textContent, /zenvoyd resume/);
   assert.match(reference.textContent, /zenvoyd backup/);
-  for (const node of reference.elements()) assert.doesNotMatch(node.name, /^(button|a|input|form)$/);
+  for (const node of reference.elements()) {
+    assert.doesNotMatch(node.name, /^(a|input|form)$/);
+    if (node.name === "button") assert.equal(node.textContent, "Copy");
+  }
 
   for (const id of Object.keys(screens)) {
     const view = snapshot(id);
@@ -206,4 +215,43 @@ test("the rail opens the payments list and distinguishes sections from current p
       assert.match(ledger.textContent, /View refusal.*View payment/);
     }
   }
+});
+
+test("keyboard copy controls write only displayed reference text, pin or hash and announce the result", async t => {
+  const copied = [];
+  const browser = { setTimeout() {}, clearTimeout() {} };
+  const clipboard = { writeText: async value => { copied.push(value); } };
+  globalThis.window = browser;
+  navigator.clipboard = clipboard;
+  t.after(() => {
+    delete globalThis.window;
+    delete navigator.clipboard;
+  });
+  const expected = new Set([...Object.values(commands), policy.pin, policyHash]);
+  for (const id of Object.keys(screens)) {
+    const view = snapshot(id);
+    for (const row of view.elements()) {
+      if (row.className !== "copyable") continue;
+      const [value, button, status] = row.children;
+      assert.equal(button.name, "button");
+      assert.equal(button.type, "button");
+      assert.equal(button.textContent, "Copy");
+      assert.equal(button.attributes.get("aria-describedby"), value.id);
+      assert.equal(status.attributes.get("role"), "status");
+      await button.onclick();
+      assert.equal(copied.at(-1), value.textContent);
+      assert.equal(status.textContent, "Copied");
+    }
+  }
+  assert.deepEqual(new Set(copied), expected);
+
+  const [value, copy, status] = [...snapshot("locked").elements()]
+    .find(node => node.className === "copyable").children;
+  value.isConnected = true;
+  let selected;
+  browser.getSelection = () => ({ selectAllChildren: node => { selected = node; } });
+  clipboard.writeText = async () => { throw new Error("Clipboard unavailable"); };
+  await copy.onclick();
+  assert.equal(selected, value);
+  assert.match(status.textContent, /Ctrl\+C/);
 });

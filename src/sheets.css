@@ -61,7 +61,10 @@ pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.console pre {
+.commands p:not(:first-child) {
+  margin-top: 10px;
+}
+.console .commands, .console pre {
   padding: 26px;
 }
 .cmd {
@@ -95,9 +98,7 @@ pre {
   padding-block: 16px;
 }
 .terminal-only .mono {
-  overflow-wrap: anywhere;
   color: var(--accent);
-  user-select: all;
 }
 .api-row {
   grid-template-columns: 168px 1fr;

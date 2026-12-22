@@ -372,7 +372,33 @@ main:focus {
   overflow-wrap: anywhere;
   font: var(--step-2)/1.5rem var(--mono);
   color: var(--copy);
+}
+.copyable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.copyable :is(code, bdi) {
+  overflow-wrap: anywhere;
   user-select: all;
+}
+.copy {
+  padding: 4px 10px;
+  min-height: 36px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  color: var(--accent);
+  font: 600 var(--step-2)/1.5rem var(--sans);
+}
+.copy:hover {
+  background: var(--raised);
+}
+.copy-feedback {
+  grid-column: 1 / -1;
+  text-align: right;
 }
 .wire {
   padding: 16px;

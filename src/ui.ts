@@ -62,10 +62,41 @@ export function title(text: string, description: string | HTMLParagraphElement, 
   return div(sheet ? "top" : "split title", div("", h("h1", "", text), typeof description === "string" ? p(description) : description), action);
 }
 
+let copyId = 0;
+
+export function copyable(value: HTMLElement, name = "command") {
+  const copy = button("copy", "Copy");
+  value.id = "copy-value-" + ++copyId;
+  copy.setAttribute("aria-label", "Copy " + name);
+  copy.setAttribute("aria-describedby", value.id);
+  const feedback = span("small copy-feedback");
+  feedback.setAttribute("role", "status");
+  let clear: number | undefined;
+  copy.onclick = async () => {
+    window.clearTimeout(clear);
+    feedback.textContent = "";
+    try {
+      await navigator.clipboard.writeText(value.textContent);
+      feedback.textContent = "Copied";
+    } catch {
+      // Some webviews disallow clipboard writes. Select the existing text without a hidden input.
+      if (!value.isConnected) return;
+      window.getSelection()?.selectAllChildren(value);
+      feedback.textContent = "Use Ctrl+C or ⌘C to copy";
+    }
+    clear = window.setTimeout(() => { feedback.textContent = ""; }, 4000);
+  };
+  return div("copyable", value, copy, feedback);
+}
+
+export function command(text: string, classes = "") {
+  return copyable(h("code", classes, text));
+}
+
 export function address(caption: string) {
   const pin = h("bdi", "address", policy.pin);
   pin.dir = "ltr";
-  return div("stack payee", h("b", "", caption), pin);
+  return div("stack payee", h("b", "", caption), copyable(pin, "testnet pin"));
 }
 
 export function meta(key: string, value: string) {

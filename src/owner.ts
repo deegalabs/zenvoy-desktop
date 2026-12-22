@@ -7,7 +7,7 @@ import {
 import { exampleResponse } from "./mock/states.ts";
 import { panel, watchStatus, type Session } from "./shell.ts";
 import {
-  address, div, h, heading, label, link, meta, meter, more, p, span, table,
+  address, command, copyable, div, h, heading, label, link, meta, meter, more, p, span, table,
   tag, tile, title, track, wire,
 } from "./ui.ts";
 
@@ -89,9 +89,9 @@ export function policyChecks(session: Session) {
       div("grid rules", rule("Allowed site", policy.site), rule("Per-call cap", zats(policy.perCall)),
         rule("Rolling 24 hours", zats(policy.daily)), rule("Fee ceiling", zats(policy.feeCeiling))),
       div("rule row pin", icon("pin", 24), address("Full testnet pin")),
-      div("row hash", h("b", "", "Policy hash"), h("code", "address", policyHash))),
+      div("row hash", h("b", "", "Policy hash"), copyable(h("code", "address", policyHash), "policy hash"))),
     div("split checks wrap", heading("Deployment checks"),
-      div("row wrap", label("Terminal only"), h("code", "accent", commands.doctor))),
+      div("row wrap", label("Terminal only"), command(commands.doctor, "accent"))),
     p(doctorAdvice, "small"),
     table("Deployment checks", ["Requirement", "What to verify", "Result"],
       deploymentChecks.map(([name, detail]) => [name, detail, tag("Not checked")])),
@@ -149,9 +149,9 @@ export function unreachable(session: Session) {
     indicator("unknown"), div("label accent", "Local service  /  Testnet"), h("h1", "", screens.locked),
     p("The service may be stopped, locked or not configured. Check the cause on the service host.", "lead"),
     div("panel stack gap-16", div("split", label("Terminal only"), icon("terminal", 24)),
-      div("command", "If the testnet service is locked", h("code", "", commands.unlock)),
-      div("command", "If the foreground daemon is stopped", h("code", "", commands.run)),
-      div("command", "If the wallet is not configured", h("code", "", commands.init)))));
+      div("command", "If the testnet service is locked", command(commands.unlock)),
+      div("command", "If the foreground daemon is stopped", command(commands.run)),
+      div("command", "If the wallet is not configured", command(commands.init)))));
 }
 
 export function paused(screen: "paused" | "timeout", session: Session) {
@@ -178,12 +178,12 @@ export function paused(screen: "paused" | "timeout", session: Session) {
       instructions.append(div("panel stack gap-16",
         heading("Pause on the service host"),
         p("As the service user, replace the PID placeholder with the running daemon’s process ID."),
-        div("command", label("Terminal only"), h("code", "", commands.signal))));
+        div("command", label("Terminal only"), command(commands.signal))));
     } else if (status === "Paused") {
       context.textContent = session.service.reason + "  /  Testnet";
       instructions.append(div("panel stack gap-16",
         div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
-        p(resumeAdvice), div("command", label("Terminal only"), h("code", "", commands.resume))));
+        p(resumeAdvice), div("command", label("Terminal only"), command(commands.resume))));
     }
   });
   return panel(screen, session, h("section", "context",
