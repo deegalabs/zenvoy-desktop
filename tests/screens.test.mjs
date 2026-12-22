@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MockService, policyHash } from "../src/mock/model.ts";
-import { decision, policyChecks, setup, unreachable } from "../src/owner.ts";
+import { MockService, policyHash, screens } from "../src/mock/model.ts";
+import { render } from "../src/screens.ts";
 
 // A recording DOM lets Node execute the same renderers as the webview, including
 // the navigation shell. Record attributes separately from IDL property writes.
@@ -12,6 +12,7 @@ class Element {
   constructor(name) { this.name = name.toLowerCase(); }
   setAttribute(key, value) { this.attributes.set(key.toLowerCase(), String(value)); }
   append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children = nodes; }
   prepend(...nodes) { this.children.unshift(...nodes); }
   set textContent(text) { this.children = [text]; }
   get textContent() {
@@ -40,7 +41,7 @@ globalThis.document = {
 const session = { service: new MockService(), requestPause: assert.fail };
 
 test("the entire locked screen is status and terminal text with no input or editable surface", () => {
-  const view = unreachable(session);
+  const view = render("locked", session);
   for (const node of view.elements()) {
     assert.doesNotMatch(node.name, /^(input|textarea|select|button|form)$/);
     assert.ok(!node.attributes.has("contenteditable"));
@@ -54,22 +55,55 @@ test("the entire locked screen is status and terminal text with no input or edit
 });
 
 test("deployment requirements and first run show no invented observations", () => {
-  const view = policyChecks(session);
+  const view = render("policy", session);
   assert.ok(view.textContent.includes(policyHash));
   assert.equal(view.textContent.match(/Not checked/g)?.length, 4);
   assert.match(view.textContent, /zenvoyd doctor/);
   assert.doesNotMatch(view.textContent, /\bPass\b|Last run/);
-  assert.doesNotMatch(setup(session).textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
+  assert.doesNotMatch(render("setup", session).textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
 });
 
 test("a payment detail cannot submit or repeat a payment", () => {
-  const view = decision("payment", session);
+  const view = render("payment", session);
   assert.match(view.textContent, /Paid and delivered/);
   assert.doesNotMatch(view.textContent, /25,000|manual|confirm/i);
   for (const node of view.elements()) {
     if (node.name === "dialog") assert.equal(node.className, "directory");
     if (node.name === "button") assert.ok(["Close", "Documentation", "Mock data", "Pause spending"].includes(node.textContent));
   }
-  const refusal = decision("denied", session);
+  const refusal = render("denied", session);
   assert.ok(refusal.textContent.includes("payee_mismatchpayment refused by the operator's spending policy"));
+});
+
+test("all routes have a visible badge, one heading and only internal navigation", () => {
+  for (const id of Object.keys(screens)) {
+    const view = render(id, session);
+    const nodes = [...view.elements()];
+    assert.equal(nodes.filter(node => node.name === "h1").length, 1, id);
+    const header = nodes.find(node => node.name === "header");
+    assert.ok(header.textContent.includes("Mock data"), id);
+    for (const node of nodes) {
+      if (node.name === "a") {
+        assert.ok(node.href.startsWith("#") && Object.hasOwn(screens, node.href.slice(1)), node.href);
+      }
+      if (node.name === "input") assert.equal(id, "components");
+      if (node.name === "button") assert.doesNotMatch(node.textContent, /resume|edit|send|unlock|backup|mnemonic/i);
+    }
+  }
+});
+
+test("the pause action becomes unavailable while awaiting confirmation and stays paused", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const service = new MockService();
+  const view = () => render("overview", { service, requestPause: () => service.pause() });
+  const action = () => [...view().elements()].find(node => node.className === "row actions");
+  const button = action().children.find(node => node.name === "button");
+  assert.equal(button.textContent, "Pause spending");
+  const confirmation = button.onclick();
+  assert.equal(action().textContent, "Pause requested");
+  assert.ok(action().children.find(node => node.name === "button").disabled);
+  t.mock.timers.runAll();
+  await confirmation;
+  assert.equal(action().textContent, "Paused");
+  assert.ok(!action().children.some(node => node.name === "button"));
 });
