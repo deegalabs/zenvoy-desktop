@@ -1,5 +1,5 @@
 import { dial, icon, type Icon } from "./icons.ts";
-import { commands } from "./mock/commands.ts";
+import { commands, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
 import {
   deploymentChecks, left, number, pauseReason, policy, policyHash, requests,
   screens, setupSteps, spent, walletBalance, zats,
@@ -78,6 +78,7 @@ export function policyChecks(session: Session) {
       div("row hash", h("b", "", "Policy hash"), h("code", "address", policyHash))),
     div("split checks wrap", heading("Deployment checks"),
       div("row wrap", label("Terminal only"), h("code", "accent", commands.doctor))),
+    p(doctorAdvice, "small"),
     table("Deployment checks", ["Requirement", "What to verify", "Result"],
       deploymentChecks.map(([name, detail]) => [name, detail, tag("Not checked")])),
     hint("warning", "Root access still needs review",
@@ -131,9 +132,11 @@ function indicator(symbol: Icon) {
 export function unreachable(session: Session) {
   return panel("locked", session, h("section", "context",
     indicator("unknown"), div("label accent", "Local service  /  Testnet"), h("h1", "", screens.locked),
-    p("The service may be stopped, locked or not configured.", "lead"),
+    p("The service may be stopped, locked or not configured. Check the cause on the service host.", "lead"),
     div("panel stack gap-16", div("split", label("Terminal only"), icon("terminal", 24)),
-      h("p", "command", "Unlock from the terminal: ", h("code", "", commands.unlock)))));
+      div("command", "If the testnet service is locked", h("code", "", commands.unlock)),
+      div("command", "If the foreground daemon is stopped", h("code", "", commands.run)),
+      div("command", "If the wallet is not configured", h("code", "", commands.init)))));
 }
 
 export function paused(session: Session) {
@@ -148,7 +151,7 @@ export function paused(session: Session) {
     p("The daemon refuses new payments. Payments approved before the pause can still complete.", "lead"),
     div("panel stack gap-16",
       div("split", heading("Resume in the owner terminal"), icon("terminal", 24)),
-      p("Use your passphrase in the terminal, then restart and unlock the daemon. Your existing rules still apply."),
+      p(resumeAdvice),
       div("command", label("Terminal only"), h("code", "", commands.resume))),
     div("row gap-24", link("states", "btn primary", icon("refresh"), "Check status"), more("terminal", "Owner commands")),
     p("Checking status only reads the service state.", "small muted")));

@@ -50,7 +50,9 @@ test("the entire locked screen is status and terminal text with no input or edit
     assert.notEqual(node.attributes.get("role"), "textbox");
   }
   assert.match(view.textContent, /Not reachable/);
-  assert.ok(view.textContent.includes("Unlock from the terminal: sudo zenvoyd unlock-service"));
+  assert.match(view.textContent, /If the testnet service is locked/);
+  assert.deepEqual([...view.elements()].filter(node => node.name === "code").map(node => node.textContent),
+    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd run", "zenvoyd init"]);
   assert.doesNotMatch(view.textContent, /passphrase|wallet locked|service restarted|[•●]{2,}/i);
 });
 
@@ -58,7 +60,8 @@ test("deployment requirements and first run show no invented observations", () =
   const view = render("policy", session);
   assert.ok(view.textContent.includes(policyHash));
   assert.equal(view.textContent.match(/Not checked/g)?.length, 4);
-  assert.match(view.textContent, /zenvoyd doctor/);
+  assert.match(view.textContent, /sudo \/usr\/local\/bin\/zenvoyd doctor/);
+  assert.match(view.textContent, /Run as root.*absolute path.*example.*exit code is 0/);
   assert.doesNotMatch(view.textContent, /\bPass\b|Last run/);
   assert.doesNotMatch(render("setup", session).textContent, /\b(Done|Now|Next|Pass)\b|Step \d of/);
 });
@@ -124,7 +127,11 @@ test("owner commands stay text and the only alternate network is an opt-in label
   const commands = render("terminal", session);
   const reference = [...commands.elements()].find(node => node.className === "terminal-only");
   assert.match(reference.textContent, /Terminal only/);
-  assert.match(reference.textContent, /sudo zenvoyd unlock-service/);
+  assert.match(reference.textContent, /sudo zenvoyd --dir \/var\/lib\/zenvoy\/testnet unlock-service/);
+  assert.match(reference.textContent, /zenvoyd policy-check/);
+  assert.ok(reference.textContent.includes('zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"'));
+  assert.doesNotMatch(commands.textContent, /in a second terminal|zenvoyd (policy-edit|mnemonic)/i);
+  assert.match(commands.textContent, /Stop the daemon first.*start and unlock/);
   assert.match(reference.textContent, /zenvoyd resume/);
   assert.match(reference.textContent, /zenvoyd backup/);
   for (const node of reference.elements()) assert.doesNotMatch(node.name, /^(button|a|input|form)$/);

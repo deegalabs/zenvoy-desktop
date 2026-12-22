@@ -1,9 +1,9 @@
 import { icon, type Icon } from "./icons.ts";
-import { commands, operations, terminalOnly, walletSetup } from "./mock/commands.ts";
+import { commands, doctorAdvice, operations, resumeAdvice, terminalOnly, walletSetup } from "./mock/commands.ts";
 import { screens } from "./mock/model.ts";
 import { apiErrors, diagnostics, exampleRequest, exampleResponse, refusals, states } from "./mock/states.ts";
 import { sheet } from "./shell.ts";
-import { div, h, heading, label, link, meta, more, p, span, tag, tile, title, wire } from "./ui.ts";
+import { div, h, heading, label, link, more, p, span, tag, tile, title, wire } from "./ui.ts";
 
 export function serviceStates() {
   const cards = states.map(([status, name, detail, action, target]) => {
@@ -83,19 +83,20 @@ export function terminal() {
       div("stack consoles",
         commandBlock("Wallet setup", "Service user", walletSetup),
         commandBlock("Operations", "Owner · Testnet", operations),
-        p("Run operations in a second terminal. If a send is uncertain, check the original ledger and wallet. Verifying the chain alone cannot tell you whether a payment reached the seller.", "small muted")),
+        p("Use the signal as the service user on the host. Replace the PID placeholder with the running daemon’s process ID. Pause by reason, resume and ledger verification require a stopped daemon because the ledger is in use while it runs.", "small muted")),
       div("",
         detail("backup", "Back up before funding",
           "Record the recovery words offline. Keep the passphrase and backup out of agent logs and prompts."),
         detail("pin", "Confirm the payee independently",
-          "Save the seller’s verified shielded address, allowlisted host and spending caps in the policy. Check the policy before starting."),
+          "Save the seller’s verified shielded address, allowlisted host and spending caps in the policy. Edit policy.toml as the service user, then check it before restarting the daemon."),
         detail("wallet", "Fund on testnet",
           "Send test coins to the address shown in the terminal. Wait for spendable notes before requesting a paid page."),
-        detail("paused", "Kill switch", "Pausing blocks new payments. Run ", h("code", "", commands.resume),
-          " with your passphrase, then restart and unlock the service."),
+        detail("paused", "Resume after a pause", resumeAdvice),
         div("panel stack", div("split", heading("After a testnet restart"), icon("lock", 24)),
           h("pre", "cmd", commands.unlock),
           p("Use the administrator terminal on the service host. Unlocking requires the owner’s passphrase at each start.", "small")))),
     h("section", "terminal-only", heading("Terminal only"),
-      div("grid", ...terminalOnly.map(([name, command]) => meta(name, command)))));
+      p("Deployment checks · " + doctorAdvice, "small"),
+      div("grid", ...terminalOnly.map(([name, command]) =>
+        div("stack rule gap-8", label(name), h("code", "mono", command))))));
 }

@@ -91,7 +91,11 @@ pre {
   gap: 0 48px;
   margin-top: 18px;
 }
+.terminal-only .rule {
+  padding-block: 16px;
+}
 .terminal-only .mono {
+  overflow-wrap: anywhere;
   color: var(--accent);
   user-select: all;
 }

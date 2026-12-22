@@ -67,3 +67,19 @@ test("the cap example accepts positive whole zats only", () => {
   for (const input of ["1", "60000"]) assert.ok(validCap(input));
   for (const input of ["", "0", "01", "2.5", "-1", " 3", "1e3"]) assert.ok(!validCap(input));
 });
+
+test("operator examples distinguish the running signal from stopped-only operations", async () => {
+  const { commands, operations, walletSetup } = await import("../src/mock/commands.ts");
+  assert.deepEqual(operations, [
+    "# Stop new payments · Daemon running", "kill -USR1 <zenvoyd pid>",
+    "# Daemon stopped only · Choose one operation", 'zenvoyd pause --reason "<why>"',
+    "zenvoyd resume", "zenvoyd status", "zenvoyd ledger verify",
+  ]);
+  assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
+    ["zenvoyd init", "zenvoyd backup", "zenvoyd policy-check", "zenvoyd address", "zenvoyd run"]);
+  assert.equal(commands.doctor, "sudo /usr/local/bin/zenvoyd doctor");
+  assert.equal(commands.unlock, "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service");
+  assert.equal(commands.send, 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"');
+  assert.deepEqual(new Set([...operations, ...walletSetup].filter(line => !line.startsWith("#"))
+    .concat(commands.doctor, commands.unlock, commands.send)), new Set(Object.values(commands)));
+});

@@ -235,6 +235,7 @@
   flex-wrap: wrap;
 }
 .command code {
+  overflow-wrap: anywhere;
   color: var(--accent);
   font-size: var(--step-3);
   user-select: all;
