@@ -16,6 +16,21 @@ function hint(symbol: Icon, name: string, message: string, ...actions: Node[]) {
     div("", h("h2", "", name), p(message, "small")), ...actions);
 }
 
+function requestLedger() {
+  return table("Recent requests", ["Time · UTC", "Site", "Requested", "Decision", "Details"],
+    requests.map(({ time, amount, decision, details }) => [
+      span("mono small", time), policy.site, span("mono small", zats(amount)), tag(decision),
+      details ? link(details, "", details === "denied" ? "View refusal" : "View payment", icon("chevron", 16))
+        : span("small muted", "Delivered"),
+    ]));
+}
+
+export function payments(session: Session) {
+  return panel("payments", session,
+    title(screens.payments, "Agent requests and guard decisions on testnet.", more("states", "Request states")),
+    requestLedger());
+}
+
 export function overview(session: Session) {
   const description = {
     Active: "New requests can be paid if every policy check passes.",
@@ -31,12 +46,6 @@ export function overview(session: Session) {
   const wallet = h("section", "panel stack wallet",
     div("split", label("Wallet balance"), icon("wallet", 24)),
     div("", div("cap", zats(walletBalance)), p(walletBalance / 100_000_000 + " TAZ", "mono small muted")));
-  const ledger = table("Recent requests", ["Time · UTC", "Site", "Requested", "Decision", "Details"],
-    requests.map(({ time, amount, decision, details }) => [
-      span("mono small", time), policy.site, span("mono small", zats(amount)), tag(decision),
-      details ? link(details, "", details === "denied" ? "View refusal" : "View payment", icon("chevron", 16))
-        : span("small muted", "Delivered"),
-    ]));
   return panel("overview", session,
     title(screens.overview, description, span("muted mono small", "Updated " + requests[0].time + " UTC")),
     div("grid balances", budget, wallet),
@@ -44,7 +53,7 @@ export function overview(session: Session) {
       "The address from " + policy.site + " differs from the pin. Nothing was sent.",
       link("denied", "btn", "Review", icon("forward"))),
     div("split recent", heading("Recent requests"), more("states", "Request states")),
-    ledger, p("Pause blocks new requests. Approved payments can still complete. Resume in the operator terminal.", "small muted"));
+    requestLedger(), p("Pause blocks new requests. Approved payments can still complete. Resume in the operator terminal.", "small muted"));
 }
 
 export function setup(session: Session) {
@@ -120,7 +129,7 @@ export function decision(screen: "payment" | "denied", session: Session) {
       paid ? "The guard approved this agent payment." : exampleResponse.error.code),
     div("small", meta("Time · UTC", row.time), meta("Site", policy.site),
       meta("Requested", zats(row.amount)), meta("Paid", zats(paid ? row.amount : 0))),
-    div("push", more("overview", "Recent requests")));
+    div("push", more("payments", "All payments")));
   return panel(screen, session,
     div("split breadcrumb", link("overview", "link", icon("back", 16), "Overview"),
       span("mono small muted", row.time + " UTC  /  " + policy.site)),
@@ -155,6 +164,5 @@ export function paused(session: Session) {
       div("split", heading("Resume in the operator terminal"), icon("terminal", 24)),
       p(resumeAdvice),
       div("command", label("Terminal only"), h("code", "", commands.resume))),
-    div("row gap-24", link("states", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands")),
-    p("Checking status only reads the service state.", "small muted")));
+    div("row gap-24", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands"))));
 }

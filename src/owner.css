@@ -36,7 +36,7 @@
   text-align: right;
   padding-right: 0;
 }
-.overview .ledger {
+:is(.overview, .payments) .ledger {
   white-space: nowrap;
 }
 .overview > p {
@@ -258,20 +258,20 @@
   }
 }
 @media (max-width: 960px) {
-  .overview .ledger {
+  :is(.overview, .payments) .ledger {
     white-space: normal;
     font-size: var(--step-2);
   }
-  .overview .ledger :is(th, td):not(:last-child) {
+  :is(.overview, .payments) .ledger :is(th, td):not(:last-child) {
     padding-right: 8px;
   }
-  .overview .ledger th {
+  :is(.overview, .payments) .ledger th {
     letter-spacing: .02em;
   }
-  .overview .ledger a {
+  :is(.overview, .payments) .ledger a {
     gap: 4px;
   }
-  .overview .ledger .tag {
+  :is(.overview, .payments) .ledger .tag {
     padding-inline: 6px;
     gap: 4px;
   }

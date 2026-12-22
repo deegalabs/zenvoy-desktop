@@ -8,7 +8,7 @@ export const states = [
   ["Not reachable", "Service unavailable", "The service may be stopped, locked or not configured.", "View service state", "locked"],
   ["Pending", "Waiting for the seller", "50,000 zats were sent. Wait for the response. Do not pay again.", "View delivery guidance", "agent"],
   ["Unknown outcome", "Send status unknown", "The service stopped responding. Check whether 50,000 zats left the wallet. Do not resend.", "Review ledger commands", "terminal"],
-  ["No content", "Paid without delivery", "The payment counts against your budget. Contact the seller before trying again.", "Review payment history", "overview"],
+  ["No content", "Paid without delivery", "The payment counts against your budget. Contact the seller before trying again.", "Review payment history", "payments"],
   ["Refused", "No funds sent", "The daemon stopped the request before signing. Review the operator diagnostics.", "Inspect refusal", "denied"],
 ] as const satisfies readonly [string, string, string, string, Screen][];
 

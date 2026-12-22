@@ -2,7 +2,7 @@ import { icon, type Icon } from "./icons.ts";
 import { screens, type Screen, type MockService } from "./mock/model.ts";
 import { button, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
-type Panel = "overview" | "setup" | "policy" | "payment" | "denied" | "locked" | "paused";
+type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused";
 type Sheet = Exclude<Screen, Panel>;
 
 function directory(current: Screen) {
@@ -36,15 +36,15 @@ function picker(dialog: HTMLDialogElement, docs = false) {
 function rail(current: Panel, dialog?: HTMLDialogElement) {
   const nav = h("nav", "stack");
   nav.setAttribute("aria-label", "Operator panel");
-  const active = current === "denied" ? "payment"
+  const active = current === "denied" || current === "payment" ? "payments"
     : current === "locked" || current === "paused" ? "overview" : current;
   const items = [
-    ["overview", "Overview"], ["payment", "Payments"],
+    ["overview", "Overview"], ["payments", "Payments"],
     ["policy", "Policy & checks"], ["setup", "First run"],
   ] as const;
   for (const [id, text] of items) {
-    const item = link(id, "nav-item", icon(id), text);
-    if (id === active) item.setAttribute("aria-current", "page");
+    const item = link(id, "nav-item", icon(id === "payments" ? "payment" : id), text);
+    if (id === active) item.setAttribute("aria-current", current === id ? "page" : "location");
     nav.append(item);
   }
   return h("aside", "rail stack",

@@ -150,3 +150,19 @@ test("operator commands stay text and the only alternate network is an opt-in la
     }
   }
 });
+
+test("the rail opens the payments list and distinguishes sections from current pages", () => {
+  for (const screen of ["payments", "payment", "denied", "locked", "paused"]) {
+    const nodes = [...render(screen, session).elements()];
+    const nav = nodes.filter(node => node.className === "nav-item");
+    assert.equal(nav.find(node => node.textContent === "Payments").href, "#payments");
+    const current = nav.find(node => node.attributes.has("aria-current"));
+    assert.equal(current.href, ["locked", "paused"].includes(screen) ? "#overview" : "#payments");
+    assert.equal(current.attributes.get("aria-current"), screen === "payments" ? "page" : "location");
+    if (screen === "payments") {
+      const ledger = nodes.find(node => node.name === "table");
+      assert.equal([...ledger.elements()].filter(node => node.name === "tr").length, 4);
+      assert.match(ledger.textContent, /View refusal.*View payment/);
+    }
+  }
+});

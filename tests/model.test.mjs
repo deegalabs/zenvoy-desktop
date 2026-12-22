@@ -8,7 +8,7 @@ import {
 import { states, diagnostics, refusals, exampleResponse, apiErrors } from "../src/mock/states.ts";
 
 test("all snapshots and state links resolve, unknown fragments fall back to overview", () => {
-  assert.equal(Object.keys(screens).length, 12);
+  assert.equal(Object.keys(screens).length, 13);
   for (const id of Object.keys(screens)) assert.equal(screenFromHash("#" + id), id);
   for (const hash of ["", "#", "#__proto__", "#constructor", "#missing"]) {
     assert.equal(screenFromHash(hash), "overview");

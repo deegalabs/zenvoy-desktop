@@ -1,6 +1,7 @@
 // Each route is an independent snapshot of the same testnet demonstration.
 export const screens = {
   overview: "Spending overview",
+  payments: "Payments",
   payment: "Paid and delivered",
   denied: "Payee mismatch",
   policy: "Policy & checks",
