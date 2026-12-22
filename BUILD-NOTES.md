@@ -1,4 +1,4 @@
-# Build notes
+# Build notes — the native binary has never been compiled
 
 ## Implemented
 
@@ -51,7 +51,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | B.3 | not fixed: informational finding. Zero runtime npm dependencies already satisfies the brief. |
 | B.4 | not fixed: informational finding. The hash test checks fixture drift and the preview labels its scope. |
 | B.5 | fixed. Replaced provisional command text with the operator CLI references. |
-| B.6 | not fixed: the recording DOM covers structure and text. A Firefox check separately exercised browser focus and layout. |
+| B.6 | The recording DOM covers structure and text. A manual Firefox check covered browser focus and layout. Automated browser coverage remains open. |
 | B.7 | Informational. The build copies fonts and licenses from the pinned Fontsource packages. |
 | B.8 | Informational. The lockfile records exact versions and integrity hashes for every resolved package. See Security B-3. |
 | B.9 | fixed. Confirmation updates the mounted screen without jumping to the pause route. |
@@ -99,11 +99,11 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | Item | Status and evidence |
 | --- | --- |
 | 1 | Fixed. The control allowlist in `tests/screens.test.mjs` covers all 14 routes across active, pending, confirmed and timed-out states. A temporary **Raise cap** button failed the test. |
-| 2 | Fixed. `tests/model.test.mjs` checks the full `--dir /var/lib/zenvoy/testnet` prefix on all eight service commands and unlock. |
+| 2 | Fixed. `tests/model.test.mjs` checks `--dir /var/lib/zenvoy/testnet` on every `zenvoyd` command, including `run`, `send` and `doctor`. |
 | 3 | Fixed. The README identifies the pause button, payment history and policy view as a mock of a planned operator channel that the daemon does not yet provide. |
 | 4 | Fixed. Model and screen tests check the separate `paused` message from the daemon’s pre-request check in `flow.rs`. |
 | 5 | Fixed. The operations test places `status` before the stopped-only group and checks that it needs no ledger lock or passphrase. |
-| 6 | Fixed. Screen tests check all nine views with USR1 instructions for the requirement that root or the service account’s owner send the signal. |
+| 6 | Fixed. Screen tests check that all nine views with USR1 instructions say the signal must be sent by the daemon's OS user or root. |
 | 7 | Fixed. The agent screen test checks that `not_accepted` recommends retrying the same request before expiry when `retryable` is true. |
 | 8 | Fixed. Tests check all nine instruction rows and whole result labels. The source scan rejected bracket access to each of the five network APIs. A deliberate hang failed after five seconds. |
 | 9 | Verified. `cargo metadata --offline --locked --no-deps --format-version 1` passed in `src-tauri`. Native Tauri compilation was not run because `pkg-config` could not find WebKit2GTK 4.1. |
@@ -111,7 +111,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 ## Verification
 
 - After deleting `node_modules`, `npm ci` with Node.js 24.21.0 and npm 11.19.0 reported `added 5 packages, and audited 6 packages in 908ms` and `found 0 vulnerabilities`. The lockfile includes optional CLI binaries for other platforms, including Linux RISC-V in 2.11.5.
-- `npm test` passed all 24 tests. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
+- `npm test` passed all 25 tests, including the Tauri CLI and crate version check. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
 - Earlier Rust formatting checks passed. The Cargo check above covered manifest metadata only (`--no-deps`).
-- Firefox checked the emitted frontend at five viewport sizes from 320 to 1,320 CSS pixels wide, including 400×300 for the effective area of the minimum window at 200% zoom. Checks covered route overflow, badge visibility, keyboard navigation and copy, measured header offsets and in-place pause confirmation and timeout. The browser used fallback fonts.
+- A manual Firefox check covered the emitted frontend at five viewport sizes from 320 to 1,320 CSS pixels wide, including 400×300 for the effective area of the minimum window at 200% zoom. Checks covered route overflow, badge visibility, keyboard navigation and copy, measured header offsets and in-place pause confirmation and timeout. The browser used fallback fonts.
 - Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts remain unverified. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.
