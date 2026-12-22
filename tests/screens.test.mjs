@@ -96,6 +96,127 @@ test("a payment detail cannot submit or repeat a payment", () => {
   assert.ok(refusal.textContent.includes("payee_mismatchpayment refused by the operator's spending policy"));
 });
 
+// Keep the expected actions independent of the renderer. Repeated controls count,
+// including links inside the closed directory and the disabled component example.
+const picker = "button Mock data (Mock data · Browse screens)";
+const directory = [
+  "dialog directory", "button Close", "#overview Spending overview", "#payments Payments",
+  "#payment Paid and delivered", "#denied Payee mismatch", "#policy Policy & checks",
+  "#setup Prepare your first payment", "#locked Not reachable", "#paused Pause status",
+  "#timeout Pause timeout example", "#states Service and payment states", "#agent Agent API",
+  "#terminal Operator CLI", "#brand Brand foundations", "#components Controls and feedback",
+];
+const rail = [
+  "details navigation", "summary zenvoy402Menu", "#overview Overview", "#payments Payments",
+  "#policy Policy & checks", "#setup First run", "#terminal Operator CLI",
+];
+const sheet = ["#overview zenvoy402 (Zenvoy402 overview)", picker];
+const ledger = ["#states Request states", "#denied View refusal", "#payment View payment"];
+const copy = key => "Copy command " + commands[key];
+const pin = "Copy testnet pin " + policy.pin;
+
+function allowedControls(status) {
+  const guide = ["#overview Check status", "#terminal Operator commands"];
+  const panel = (id, ...content) => {
+    const controls = ["#" + id + " Skip to panel content", ...rail];
+    if (id === "locked") return [...controls, "#states Request states", ...content];
+    controls.push("button Documentation (Documentation and preview screens)", picker);
+    if (id !== "setup") {
+      if (status === "Active") controls.push("button Pause spending");
+      else if (status === "Pause requested") controls.push("button Pause requested");
+      else if (id === "paused" || id === "timeout") controls.push(copy(status === "Paused" ? "resume" : "signal"));
+      else {
+        controls.push("#paused " + status);
+        if (status === "Pause not confirmed") controls.push(copy("signal"));
+      }
+    }
+    return [...controls, ...content, ...directory];
+  };
+  return {
+    overview: panel("overview", "#denied Review", ...ledger),
+    payments: panel("payments", ...ledger),
+    payment: panel("payment", "#overview Overview", "#payments All payments", pin, "#agent See what the agent receives"),
+    denied: panel("denied", "#overview Overview", "#payments All payments", "#policy Review the saved rule"),
+    policy: panel("policy", "#terminal Operator commands", pin, "Copy policy hash " + policyHash, copy("doctor")),
+    setup: panel("setup", "#terminal Open setup guide", "#terminal Review operator commands"),
+    locked: panel("locked", copy("unlock"), copy("run"), copy("init")),
+    paused: panel("paused", ...guide),
+    timeout: panel("timeout", ...guide),
+    states: [...sheet, "#denied View a refused request", "#setup View setup steps", "#agent View agent guide",
+      "#terminal Open pause guide", copy("signal"), "#timeout View timeout example", "#paused Review pause",
+      "#locked View service state", "#agent View delivery guidance", "#terminal Review ledger commands",
+      "#payments Review payment history", "#denied Inspect refusal", "#agent Agent API docs", ...directory],
+    agent: [...sheet, "#setup Operator guide", ...directory],
+    terminal: [...sheet, "#policy Deployment checks",
+      ...["init", "backup", "policy", "address", "run", "signal", "pause", "resume", "status", "ledger",
+        "unlock", "resume", "policy", "backup", "unlock", "doctor", "send"].map(copy), ...directory],
+    brand: [...sheet, ...directory],
+    components: [...sheet, "#setup Continue", "#policy Check policy", "disabled button Pause",
+      "#denied Review decision", ...directory],
+  };
+}
+
+const passive = new Set("aside b bdi br circle code div h1 h2 h3 header img main nav p path pre section small span svg table tbody td th thead tr".split(" "));
+function controls(view) {
+  const nodes = [...view.elements()];
+  const result = [];
+  for (const node of nodes) {
+    const { name, attributes, textContent } = node;
+    const keys = [...Object.keys(node), ...attributes.keys()];
+    for (const key of keys) {
+      if (key === "onclick" && !attributes.has(key)) {
+        if (name === "button" && !node.disabled) continue;
+        if (name === "a" && ["skip", "split"].includes(node.className)) continue;
+      }
+      if (key === "tabIndex" && name === "b" && node.tabIndex === -1) continue;
+      assert.doesNotMatch(key, /^(on|tabindex|contenteditable|accesskey|draggable)/i, name);
+    }
+    const role = attributes.get("role") ?? node.role;
+    if (role) assert.ok(["status", "table", "rowgroup", "row", "columnheader", "cell"].includes(role), role);
+    if (passive.has(name)) continue;
+    const aria = attributes.get("aria-label") ?? node.ariaLabel;
+    const label = textContent + (aria ? " (" + aria + ")" : "");
+    if (name === "button") {
+      assert.equal(node.type, "button", label);
+      if (textContent === "Copy") {
+        const id = attributes.get("aria-describedby");
+        assert.ok(id && !node.disabled);
+        const value = nodes.find(item => item.id === id);
+        result.push(aria + " " + value.textContent);
+      } else {
+        result.push((node.disabled ? "disabled " : "") + "button " + label);
+      }
+    } else if (name === "a") result.push(node.href + " " + label);
+    else if (name === "summary") result.push("summary " + label);
+    else if (name === "details" || name === "dialog") result.push(name + " " + node.className);
+    else assert.fail("Unexpected control " + name + " " + label);
+  }
+  return result;
+}
+
+test("every route exposes only its listed controls throughout a pause", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const outcome of ["confirm", "timeout"]) {
+    const service = new MockService();
+    const check = () => {
+      const allowed = allowedControls(service.status);
+      assert.deepEqual(Object.keys(allowed).sort(), Object.keys(screens).sort());
+      for (const [id, expected] of Object.entries(allowed)) {
+        const controller = new AbortController();
+        const view = render(id, { service, signal: controller.signal });
+        assert.deepEqual(controls(view), expected, id + " / " + service.status);
+        controller.abort();
+      }
+    };
+    check();
+    const pause = service.pause(outcome);
+    check();
+    t.mock.timers.runAll();
+    await pause;
+    check();
+  }
+});
+
 test("all routes have a visible badge, one heading and only internal navigation", () => {
   for (const id of Object.keys(screens)) {
     const view = snapshot(id);
@@ -110,7 +231,6 @@ test("all routes have a visible badge, one heading and only internal navigation"
       assert.doesNotMatch(node.name, /^(input|textarea|select|form)$/);
       assert.ok(!node.attributes.has("contenteditable") && !("contentEditable" in node));
       assert.notEqual(node.attributes.get("role"), "textbox");
-      if (node.name === "button") assert.doesNotMatch(node.textContent, /resume|edit|send|unlock|backup|mnemonic/i);
     }
   }
 });
