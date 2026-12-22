@@ -1,5 +1,5 @@
 import { dial, icon, type Icon } from "./icons.ts";
-import { commands, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
+import { commands, signalAdvice, doctorAdvice, resumeAdvice } from "./mock/commands.ts";
 import {
   budgetCharge, deploymentChecks, left, number, pauseTimeout, policy, policyHash, requests,
   screens, setupSteps, spent, walletBalance, zats,
@@ -83,7 +83,7 @@ function rule(name: string, value: string) {
 
 export function policyChecks(session: Session) {
   return panel("policy", session,
-    title(screens.policy, "Edit policy.toml as the service user, then check it in the terminal.", tag("Read only")),
+    title(screens.policy, "Edit the service’s policy.toml, then check it in the terminal.", tag("Read only")),
     h("section", "panel",
       div("split", heading("Running policy"), more("terminal", "Operator commands")),
       div("grid rules", rule("Allowed site", policy.site), rule("Per-call cap", zats(policy.perCall)),
@@ -177,7 +177,7 @@ export function paused(screen: "paused" | "timeout", session: Session) {
     if (status === "Pause not confirmed") {
       instructions.append(div("panel stack gap-16",
         heading("Pause on the service host"),
-        p("As the service user, replace the PID placeholder with the running daemon’s process ID."),
+        p(signalAdvice + " Replace the PID placeholder with the running daemon’s process ID."),
         div("command", label("Terminal only"), command(commands.signal))));
     } else if (status === "Paused") {
       context.textContent = session.service.reason + "  /  Testnet";

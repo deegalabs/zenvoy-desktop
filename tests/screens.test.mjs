@@ -278,6 +278,12 @@ test("the timeout scenario stays unconfirmed and gives the running daemon instru
   for (const screen of [view, render("paused", session), snapshot("states")]) {
     assert.match(screen.textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
   }
+  for (const id of ["terminal", "states", "timeout", "paused", "overview", "payments", "payment", "denied", "policy"]) {
+    const text = render(id, session).textContent;
+    assert.ok(text.includes(commands.signal), id);
+    assert.match(text, /USR1 signal must be sent by root or the service account's owner/, id);
+    assert.doesNotMatch(text, /as the service user/i, id);
+  }
   assert.doesNotMatch(view.textContent, /Spending paused|zenvoyd --dir \/var\/lib\/zenvoy\/testnet resume/);
   assert.match(render("overview", session).textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
   await session.service.pause();

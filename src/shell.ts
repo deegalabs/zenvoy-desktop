@@ -1,5 +1,5 @@
 import { icon } from "./icons.ts";
-import { commands } from "./mock/commands.ts";
+import { commands, signalAdvice } from "./mock/commands.ts";
 import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
 import { button, command, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
@@ -123,7 +123,7 @@ export function panel(current: Panel, session: Session, ...children: Node[]) {
     watchStatus(session, status => {
       if (status === "Pause not confirmed") {
         content.prepend(div("command warning", icon("warning"),
-          "The daemon may still be spending. Signal it as the service user on the host.",
+          "The daemon may still be spending. " + signalAdvice,
           command(commands.signal)));
       }
     });

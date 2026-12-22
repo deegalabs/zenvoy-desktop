@@ -17,6 +17,7 @@ export const commands = {
   send: 'zenvoyd send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"',
 } as const;
 
+export const signalAdvice = "The USR1 signal must be sent by root or the service account's owner.";
 export const doctorAdvice = "Run as root from the operator’s login, never through the agent. Use the absolute path of the installed binary. The path shown is an example. Unless the exit code is 0, isolation is not proven.";
 export const resumeAdvice = "Stop the daemon first. Run the resume command with your passphrase in the terminal, then start and unlock the daemon.";
 
@@ -24,7 +25,7 @@ export const walletSetup = [
   "# Testnet · Service account · native Linux",
   commands.init,
   commands.backup,
-  "# Edit policy.toml as the service user, then check it",
+  "# Edit the service’s policy.toml, then check it",
   commands.policy,
   commands.address,
   "# Start in the foreground",

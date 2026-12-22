@@ -1,5 +1,5 @@
 import { icon, type Icon } from "./icons.ts";
-import { commands, doctorAdvice, operations, resumeAdvice, terminalOnly, walletSetup } from "./mock/commands.ts";
+import { commands, signalAdvice, doctorAdvice, operations, resumeAdvice, terminalOnly, walletSetup } from "./mock/commands.ts";
 import { screens } from "./mock/model.ts";
 import { apiErrors, diagnostics, exampleRequest, exampleResponse, refusals, states } from "./mock/states.ts";
 import { sheet } from "./shell.ts";
@@ -79,12 +79,12 @@ export function terminal() {
       div("stack consoles",
         commandBlock("Wallet setup", "Service user", walletSetup),
         commandBlock("Operations", "Operator · Testnet", operations),
-        p("Use the signal as the service user on the host. Replace the PID placeholder with the running daemon’s process ID. Pause by reason, resume and ledger verification require a stopped daemon because the ledger is in use while it runs.", "small muted")),
+        p(signalAdvice + " Replace the PID placeholder with the running daemon’s process ID. Pause by reason, resume and ledger verification require a stopped daemon because the ledger is in use while it runs.", "small muted")),
       div("",
         detail("backup", "Back up before funding",
           "Record the recovery words offline. Keep the passphrase and backup out of agent logs and prompts."),
         detail("pin", "Confirm the payee independently",
-          "Save the seller’s verified shielded address, allowlisted host and spending caps in the policy. Edit policy.toml as the service user, then check it before restarting the daemon."),
+          "Save the seller’s verified shielded address, allowlisted host and spending caps in the policy. Edit the service’s policy.toml, then check it before restarting the daemon."),
         detail("wallet", "Fund on testnet",
           "Send test coins to the address shown in the terminal. Wait for spendable notes before requesting a paid page."),
         detail("paused", "Resume after a pause", resumeAdvice),
