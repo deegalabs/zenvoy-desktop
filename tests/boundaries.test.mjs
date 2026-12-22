@@ -69,5 +69,10 @@ test("native host permits only the main window's zoom hotkeys on platforms that 
   assert.equal(policy, "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'");
   assert.doesNotMatch(read("src-tauri/src/main.rs"), /invoke_handler|\.plugin\(|tauri::command|\.expect\(/);
   assert.doesNotMatch(read("src-tauri/Cargo.toml"), /tauri-plugin|zenvoyd/);
-  assert.match(read("src-tauri/Cargo.toml"), /tauri = "=2\.11\.6"/);
+});
+
+test("the Tauri CLI and crate are pinned to the same 2.11 minor", () => {
+  const cli = JSON.parse(read("package.json")).devDependencies["@tauri-apps/cli"];
+  assert.match(cli, /^2\.11\.\d+$/);
+  assert.match(read("src-tauri/Cargo.toml"), /^tauri = "=2\.11\.6"$/m);
 });
