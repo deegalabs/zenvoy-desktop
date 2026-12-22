@@ -1,0 +1,275 @@
+.sheet.states {
+  max-width: 1640px;
+}
+.state-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.state {
+  min-height: 244px;
+  padding: 24px 28px 16px;
+}
+.diagnostics {
+  margin: 40px 0 20px;
+}
+.diagnoses {
+  grid-template-columns: 1.33fr 1fr;
+  gap: 40px;
+}
+.owner-row,
+.api-row {
+  display: grid;
+  grid-template-columns: 226px 1fr;
+  gap: 18px;
+  align-items: baseline;
+  padding: 14px 0;
+}
+.states .wire {
+  padding: 12px 16px;
+  gap: 4px;
+}
+.inline-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide {
+  grid-template-columns: 1.16fr 1fr;
+  gap: 44px;
+}
+.terminal .guide {
+  grid-template-columns: 1.12fr 1fr;
+  gap: 48px;
+}
+.consoles {
+  gap: 22px;
+}
+.console {
+  background: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.console-title {
+  padding: 17px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 16px 16px 0 0;
+}
+pre {
+  font: var(--step-3)/1.5rem var(--mono);
+  color: var(--copy);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.commands p:not(:first-child) {
+  margin-top: 10px;
+}
+.console .commands, .console pre {
+  padding: 26px;
+}
+.cmd {
+  font-weight: 500;
+  color: var(--fg);
+}
+.cmd::before {
+  content: "$ ";
+  color: var(--accent);
+}
+.detail {
+  display: flex;
+  align-items: start;
+  gap: 20px;
+  padding: 24px 0;
+}
+.detail p {
+  margin-top: 9px;
+}
+.detail h2 {
+  font-size: var(--step-4);
+}
+.terminal-only {
+  margin-top: 36px;
+}
+.terminal-only .grid {
+  gap: 0 48px;
+  margin-top: 18px;
+}
+.terminal-only .rule {
+  padding-block: 16px;
+}
+.terminal-only .mono {
+  color: var(--accent);
+}
+.api-row {
+  grid-template-columns: 168px 1fr;
+  gap: 12px;
+  padding: 12px 0;
+}
+.delivery {
+  margin-top: 28px;
+  padding-top: 24px;
+  gap: 40px;
+}
+@media (max-width: 1150px) {
+  .state-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .owner-row, .api-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+@media (max-width: 960px) {
+  .guide, .terminal .guide, .diagnoses, .terminal-only .grid {
+    grid-template-columns: 1fr;
+  }
+  .owner-row, .api-row {
+    grid-template-columns: 226px 1fr;
+  }
+}
+
+/* Design system */
+.brand-hero {
+  min-height: 404px;
+}
+.brand-hero h1 {
+  font-size: clamp(3rem, 6.4vw, 5.75rem);
+  line-height: 1.13;
+  letter-spacing: -.065em;
+  gap: 22px;
+}
+.brand-hero h1 svg {
+  width: 1.41em;
+  height: 1.41em;
+}
+.tagline {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+.reverse {
+  background: var(--accent);
+  color: var(--ink);
+}
+.etching {
+  width: min(40%, 496px);
+}
+.palette {
+  padding-top: 24px;
+}
+.colors {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 14px;
+  margin-top: 16px;
+}
+.swatch {
+  height: 66px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-bottom: 9px;
+}
+.swatch.purple { background: var(--accent); }
+.swatch.night { background: var(--bg); }
+.swatch.panel { background: var(--panel); }
+.swatch.raised { background: var(--raised); }
+.swatch.outline { background: var(--edge); }
+.swatch.muted { background: var(--muted); }
+.swatch.copy { background: var(--copy); }
+.swatch.paper { background: var(--fg); }
+.type {
+  grid-template-columns: 1.12fr 1fr .8fr;
+  margin-top: 30px;
+  padding-top: 26px;
+  gap: 46px;
+}
+.type-title {
+  font-size: clamp(2rem, 3.33vw, 3rem);
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: -.05em;
+}
+.type-number {
+  font-size: 2.125rem;
+  line-height: 64px;
+}
+.sizes {
+  height: 64px;
+  gap: 16px;
+  align-items: end;
+}
+.sizes div {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.sizes span {
+  background: var(--accent);
+  border-radius: 2px;
+}
+.sizes :nth-child(1) span { width: 4px; height: 4px; }
+.sizes :nth-child(2) span { width: 8px; height: 8px; }
+.sizes :nth-child(3) span { width: 12px; height: 12px; }
+.sizes :nth-child(4) span { width: 16px; height: 12px; }
+.sizes :nth-child(5) span { width: 24px; height: 20px; }
+.sizes :nth-child(6) span { width: 32px; height: 24px; }
+.sizes :nth-child(7) span { width: 48px; height: 36px; }
+.symbols {
+  margin-top: 32px;
+  padding-top: 24px;
+}
+.symbols .row, .examples .panel.row {
+  gap: 18px;
+}
+.examples {
+  grid-template-columns: 1fr 1.08fr;
+  gap: 38px;
+}
+.examples h3 + p {
+  margin-top: 6px;
+}
+@media (max-width: 1050px) {
+  .type {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .brand-hero {
+    min-height: 340px;
+  }
+  .examples {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .colors {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .etching {
+    width: 34%;
+  }
+}
+
+@media (max-width: 48rem) {
+  .state-grid, .owner-row, .api-row, .type, .delivery {
+    grid-template-columns: 1fr;
+  }
+  .console .commands, .console pre, .console-title {
+    padding: 16px;
+  }
+  .detail > div {
+    min-width: 0;
+  }
+  .brand-hero {
+    padding-block: 28px;
+  }
+  .brand-hero h1 {
+    font-size: clamp(1.9rem, 9vw, 3rem);
+    gap: 12px;
+  }
+  .etching {
+    width: min(80%, 320px);
+    margin: auto;
+  }
+  .colors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

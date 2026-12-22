@@ -1,0 +1,18 @@
+{
+  "name": "zenvoy-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node scripts/assets.mjs",
+    "tauri": "tauri",
+    "test": "node --test --test-isolation=none --test-timeout=5000 --test-force-exit",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@fontsource/dm-mono": "5.2.5",
+    "@fontsource/dm-sans": "5.2.5",
+    "@tauri-apps/cli": "2.11.5",
+    "typescript": "5.9.3"
+  }
+}
