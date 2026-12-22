@@ -107,3 +107,33 @@ test("the pause action becomes unavailable while awaiting confirmation and stays
   assert.equal(action().textContent, "Paused");
   assert.ok(!action().children.some(node => node.name === "button"));
 });
+
+test("agent JSON preserves the refusal and contains no owner policy details", () => {
+  const blocks = [...render("agent", session).elements()]
+    .filter(node => node.name === "pre").map(node => JSON.parse(node.textContent));
+  assert.deepEqual(blocks, [
+    { id: 7, method: "pay_and_fetch", params: { url: "https://api.example.com/report", method: "GET" } },
+    { id: 7, ok: false, error: { code: "payee_mismatch", message: "payment refused by the operator's spending policy" } },
+  ]);
+});
+
+test("owner commands stay text and the only alternate network is an opt-in label", () => {
+  const commands = render("terminal", session);
+  const reference = [...commands.elements()].find(node => node.className === "terminal-only");
+  assert.match(reference.textContent, /Terminal only/);
+  assert.match(reference.textContent, /sudo zenvoyd unlock-service/);
+  assert.match(reference.textContent, /zenvoyd resume/);
+  assert.match(reference.textContent, /zenvoyd backup/);
+  for (const node of reference.elements()) assert.doesNotMatch(node.name, /^(button|a|input|form)$/);
+
+  for (const id of Object.keys(screens)) {
+    const view = render(id, session);
+    assert.match(view.textContent, /Testnet/);
+    if (id === "components") {
+      const label = [...view.elements()].find(node => node.textContent === "Mainnet · Opt-in · Real funds");
+      assert.equal(label.name, "span");
+    } else {
+      assert.doesNotMatch(view.textContent, /mainnet/i);
+    }
+  }
+});
