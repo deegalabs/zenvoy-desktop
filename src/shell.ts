@@ -48,12 +48,14 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
     if (id === active) item.setAttribute("aria-current", current === id ? "page" : "location");
     nav.append(item);
   }
-  return h("aside", "rail stack",
-    logo(), label("Operator panel"), nav, div("push"),
-    link("terminal", "nav-item", icon("terminal"), "Operator CLI"),
-    dialog ? picker(dialog, true) : link("states", "nav-item", icon("docs"), "Request states"),
-    div("railend rule stack",
-      h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data")));
+  const menu = h("details", "navigation",
+    h("summary", "split", logo(), span("row", "Menu", icon("down", 16))),
+    div("stack rail-body", logo(), label("Operator panel"), nav, div("push"),
+      link("terminal", "nav-item", icon("terminal"), "Operator CLI"),
+      dialog ? picker(dialog, true) : link("states", "nav-item", icon("docs"), "Request states"),
+      div("railend rule stack",
+        h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data"))));
+  return h("aside", "rail", menu);
 }
 
 export interface Session {

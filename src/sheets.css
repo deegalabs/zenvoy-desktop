@@ -247,3 +247,29 @@ pre {
     width: 34%;
   }
 }
+
+@media (max-width: 48rem) {
+  .state-grid, .owner-row, .api-row, .type, .delivery {
+    grid-template-columns: 1fr;
+  }
+  .console .commands, .console pre, .console-title {
+    padding: 16px;
+  }
+  .detail > div {
+    min-width: 0;
+  }
+  .brand-hero {
+    padding-block: 28px;
+  }
+  .brand-hero h1 {
+    font-size: clamp(1.9rem, 9vw, 3rem);
+    gap: 12px;
+  }
+  .etching {
+    width: min(80%, 320px);
+    margin: auto;
+  }
+  .colors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
