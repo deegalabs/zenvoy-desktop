@@ -1,0 +1,109 @@
+import { icon, mark, type Icon } from "./icons.ts";
+import { policy, segmentSize, spent, type Screen } from "./mock/model.ts";
+import { refusals } from "./mock/states.ts";
+
+type Child = Node | string;
+
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, classes: string, ...children: Child[]) {
+  const element = document.createElement(tag);
+  if (classes) element.className = classes;
+  if (children.length === 1 && typeof children[0] === "string") element.textContent = children[0];
+  else element.append(...children);
+  return element;
+}
+
+export const div = (classes: string, ...children: Child[]) => h("div", classes, ...children);
+export const span = (classes: string, ...children: Child[]) => h("span", classes, ...children);
+export const p = (text: string, classes = "") => h("p", classes, text);
+export const heading = (text: string) => h("h2", "", text);
+export const label = (text: string) => div("label", text);
+export const tile = (name: Icon, lit = true) => span(lit ? "tile lit" : "tile", icon(name, 24));
+export const logo = (size = 32) => div("logo", mark(size), span("", "zenvoy", span("accent", "402")));
+export const planned = () => span("tag planned", "Planned");
+
+export function link(target: Screen, classes: string, ...children: Child[]) {
+  const a = h("a", classes, ...children);
+  a.href = "#" + target;
+  return a;
+}
+
+export const more = (target: Screen, text: string) => link(target, "link", text, icon("forward", 16));
+
+export function button(classes: string, ...children: Child[]) {
+  const button = h("button", classes, ...children);
+  button.type = "button";
+  return button;
+}
+
+const tags = {
+  Testnet: ["network", ""],
+  "Read only": ["lock", ""],
+  Approved: ["approved", ""],
+  Paid: ["approved", ""],
+  Refused: ["refused", "solid"],
+  Pending: ["clock", "current"],
+  Paused: ["paused", ""],
+  "Not reachable": ["unknown", ""],
+  "Not checked": ["minus", "wait"],
+  "Loading service": ["clock", "current"],
+  Empty: ["minus", ""],
+  Error: ["refused", "solid"],
+  "Unknown outcome": ["unknown", "solid"],
+  "No content": ["minus", ""],
+} as const;
+
+export function tag(text: keyof typeof tags) {
+  const [symbol, variant] = tags[text];
+  return span(("tag " + variant).trim(), icon(symbol, 16), text);
+}
+
+export function title(text: string, description: string, action: Child, sheet = false) {
+  return div(sheet ? "top" : "split title", div("", h("h1", "", text), p(description)), action);
+}
+
+export function address(caption: string) {
+  const pin = h("bdi", "address", policy.pin);
+  pin.dir = "ltr";
+  return div("stack payee", h("b", "", caption), pin);
+}
+
+export function meta(key: string, value: string) {
+  return div("meta", span("", key), span("mono", value));
+}
+
+export function wire(refusal: typeof refusals[number], caption = false) {
+  const result = div("stack wire", h("code", "", refusal.code), span("", refusal.message));
+  if (caption) result.prepend(label("Agent response"));
+  return result;
+}
+
+export function meter() {
+  const bar = div("row meter");
+  bar.setAttribute("aria-hidden", "true");
+  for (let amount = 0; amount < policy.daily; amount += segmentSize) {
+    bar.append(span(amount < spent ? "filled" : ""));
+  }
+  return bar;
+}
+
+export function table(name: string, columns: string[], rows: Child[][]) {
+  const ledger = h("table", "ledger");
+  ledger.setAttribute("aria-label", name);
+  const header = ledger.createTHead().insertRow();
+  for (const column of columns) {
+    const cell = h("th", "", column);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = ledger.createTBody();
+  for (const cells of rows) {
+    const row = body.insertRow();
+    for (const child of cells) row.insertCell().append(child);
+  }
+  return div("table-wrap", ledger);
+}
+
+export function track(marker: Child, name: string, detail: string) {
+  return div("track", div("num", marker),
+    div("", h("h3", "", name), p(detail)));
+}
