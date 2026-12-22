@@ -7,11 +7,9 @@ import { div, h, heading, label, link, more, p, span, tag, tile, title, wire } f
 
 export function serviceStates() {
   const cards = states.map(([status, name, detail, action, target]) => {
-    const message = p(detail);
-    if (["Loading service", "Pending", "Unknown outcome"].includes(status)) message.setAttribute("role", "status");
     return h("section", "stack panel state",
       div("split wrap", tag(status), span("mono mini muted", "Testnet")),
-      heading(name), message, div("push", link(target, "link", action)));
+      heading(name), p(detail), div("push", link(target, "link", action)));
   });
   return sheet("states",
     title(screens.states, "Testnet · Owner only · Hide totals until the service verifies the ledger.",

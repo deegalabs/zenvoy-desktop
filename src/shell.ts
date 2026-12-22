@@ -1,6 +1,6 @@
 import { icon, type Icon } from "./icons.ts";
 import { screens, type Screen, type MockService } from "./mock/model.ts";
-import { button, div, h, label, link, logo, more, planned, span, tag } from "./ui.ts";
+import { button, div, h, label, link, logo, more, span, tag } from "./ui.ts";
 
 type Panel = "overview" | "setup" | "policy" | "payment" | "denied" | "locked" | "paused";
 type Sheet = Exclude<Screen, Panel>;
@@ -51,7 +51,7 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
     logo(), label("Owner panel"), nav, div("push"),
     link("terminal", "nav-item", icon("terminal"), "Owner CLI"),
     dialog ? picker(dialog, true) : link("states", "nav-item", icon("docs"), "Request states"),
-    div("railend rule stack", div("", planned()),
+    div("railend rule stack",
       h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data")));
 }
 
@@ -112,7 +112,6 @@ export function sheet(current: Sheet, ...children: Node[]) {
   home.setAttribute("aria-label", "Zenvoy402 overview");
   const tools = div("row", picker(dialog));
   if (current !== "components") tools.prepend(tag("Testnet"));
-  if (current === "states") tools.append(planned());
   if (current === "agent") tools.append(more("setup", "Operator guide"));
   if (current === "brand") tools.append(label("01  /  Foundations"));
   if (current === "components") tools.append(label("02  /  Components"));

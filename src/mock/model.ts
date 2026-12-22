@@ -50,10 +50,6 @@ export function zats(value: number) {
   return number(value) + " zats";
 }
 
-export function validCap(input: string) {
-  return /^[1-9][0-9]*$/.test(input);
-}
-
 export const deploymentChecks = [
   ["Native Linux host", "Exclude WSL."],
   ["Separate OS accounts", "Use different agent and service users."],

@@ -226,23 +226,6 @@ pre {
 .examples h3 + p {
   margin-top: 6px;
 }
-.sample label {
-  font-weight: 600;
-}
-.sample .split {
-  margin: 10px 0 12px;
-  padding: 0 16px;
-  background: var(--ink);
-  border: 1px solid var(--edge);
-  border-radius: 10px;
-}
-.sample input {
-  color: var(--fg);
-  width: 80%;
-  background: none;
-  border: none;
-  height: 48px;
-}
 @media (max-width: 1050px) {
   .type {
     grid-template-columns: 1fr 1fr;

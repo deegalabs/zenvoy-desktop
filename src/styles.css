@@ -45,7 +45,7 @@
   --fg: #f3f4f7;
   --copy: #d1d5df;
   --muted: #adb5c4;
-  --accent: #b59aff;
+  --accent: #BD9AFF;
   --ink: #0b0d11;
   --wash: color-mix(in srgb, var(--accent) 6%, transparent);
   --halo: color-mix(in srgb, var(--accent) 34%, transparent);
@@ -189,14 +189,10 @@ button {
   border: 0;
   padding: 0;
   cursor: pointer;
-}
-:where(button, input) {
   font: inherit;
   color: inherit;
 }
-:where(a, button, input, summary):focus-visible,
-body:not(:focus-within) .focus,
-main:focus .focus {
+:where(a, button, summary):focus-visible {
   outline: 3px solid var(--fg);
   outline-offset: 4px;
   box-shadow: 0 0 0 4px var(--ink);
@@ -419,7 +415,7 @@ main:focus {
   color: var(--ink);
   background: var(--accent);
 }
-:where(button, a, input) {
+:where(button, a, summary) {
   scroll-margin-block: 110px 16px;
   scroll-margin-inline: 12px;
 }
@@ -429,7 +425,7 @@ a.btn:active {
   text-underline-offset: 4px;
 }
 @media (forced-colors: active) {
-  :is(button, a, input):focus-visible {
+  :is(button, a, summary):focus-visible {
     outline: 3px solid Highlight;
   }
   [aria-current] {

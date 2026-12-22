@@ -89,7 +89,9 @@ test("all routes have a visible badge, one heading and only internal navigation"
       if (node.name === "a") {
         assert.ok(node.href.startsWith("#") && Object.hasOwn(screens, node.href.slice(1)), node.href);
       }
-      if (node.name === "input") assert.equal(id, "components");
+      assert.doesNotMatch(node.name, /^(input|textarea|select|form)$/);
+      assert.ok(!node.attributes.has("contenteditable") && !("contentEditable" in node));
+      assert.notEqual(node.attributes.get("role"), "textbox");
       if (node.name === "button") assert.doesNotMatch(node.textContent, /resume|edit|send|unlock|backup|mnemonic/i);
     }
   }

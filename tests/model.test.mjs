@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   screens, screenFromHash, requests, policy, left, spent, policyHash,
-  segmentSize, validCap, zats, deploymentChecks, setupSteps, MockService, confirmationDelay,
+  segmentSize, zats, deploymentChecks, setupSteps, MockService, confirmationDelay,
 } from "../src/mock/model.ts";
 import { states, diagnostics, refusals, exampleResponse, apiErrors } from "../src/mock/states.ts";
 
@@ -61,11 +61,6 @@ test("agent fixtures preserve exact codes and expose no operator details", () =>
   assert.deepEqual(exampleResponse, { id: 7, ok: false, error: { code: "payee_mismatch", message } });
   assert.deepEqual(apiErrors.map(([code]) => code),
     ["not_accepted", "fetch_failed", "busy", "too_many_requests", "invalid_request"]);
-});
-
-test("the cap example accepts positive whole zats only", () => {
-  for (const input of ["1", "60000"]) assert.ok(validCap(input));
-  for (const input of ["", "0", "01", "2.5", "-1", " 3", "1e3"]) assert.ok(!validCap(input));
 });
 
 test("operator examples distinguish the running signal from stopped-only operations", async () => {
