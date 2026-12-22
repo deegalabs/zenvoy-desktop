@@ -16,11 +16,26 @@ function* sources(directory) {
 
 const read = path => readFileSync(path, "utf8");
 
+// Match references as well as calls, including aliases and quoted property names.
+// Computed global access can also assemble an API name from separate strings.
+const network = /\b(?:fetch|XMLHttpRequest|WebSocket|WebSocketStream|EventSource|sendBeacon|WebTransport|RTCPeerConnection)\b|\b(?:window|globalThis|self|navigator)\s*(?:\?\.)?\s*\[/i;
+
+test("network guard catches direct, aliased and bracket access", () => {
+  for (const api of ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon"]) {
+    assert.match(`const request = ${api};`, network);
+    assert.match(`client["${api}"]()`, network);
+  }
+  assert.match("globalThis['fe' + 'tch']", network);
+  assert.doesNotMatch("pay_and_fetch fetch_failed", network);
+});
+
 test("application and build sources exclude networking and HTML injection", () => {
-  const forbidden = /WebSocket|fetch\s*\(|XMLHttpRequest|innerHTML|(?:https?:)?\/\/(?:localhost|127\.|0\.0\.0\.0|\[::1\])/i;
+  const forbidden = /innerHTML|(?:https?:)?\/\/(?:localhost|127\.|0\.0\.0\.0|\[::1\])/i;
   for (const root of ["src", "scripts", "src-tauri"]) {
     for (const file of sources(root)) {
-      assert.doesNotMatch(read(file), forbidden, file);
+      const source = read(file);
+      assert.doesNotMatch(source, network, file);
+      assert.doesNotMatch(source, forbidden, file);
     }
   }
 });
