@@ -50,7 +50,12 @@ function newSession(service = new MockService()) {
   return { service, signal: new AbortController().signal };
 }
 // Each standalone render has the same lifetime as a view in the app.
-const snapshot = screen => render(screen, newSession());
+function snapshot(screen, service = new MockService()) {
+  const controller = new AbortController();
+  const view = render(screen, { service, signal: controller.signal });
+  controller.abort();
+  return view;
+}
 
 test("the entire locked screen is status and terminal text with no input or editable surface", () => {
   const view = snapshot("locked");
@@ -202,10 +207,7 @@ test("every route exposes only its listed controls throughout a pause", async t 
       const allowed = allowedControls(service.status);
       assert.deepEqual(Object.keys(allowed).sort(), Object.keys(screens).sort());
       for (const [id, expected] of Object.entries(allowed)) {
-        const controller = new AbortController();
-        const view = render(id, { service, signal: controller.signal });
-        assert.deepEqual(controls(view), expected, id + " / " + service.status);
-        controller.abort();
+        assert.deepEqual(controls(snapshot(id, service)), expected, id + " / " + service.status);
       }
     };
     check();
@@ -279,7 +281,7 @@ test("the timeout scenario stays unconfirmed and gives the running daemon instru
     assert.match(screen.textContent, /Pause not confirmed.*kill -USR1 <zenvoyd pid>/);
   }
   for (const id of ["terminal", "states", "timeout", "paused", "overview", "payments", "payment", "denied", "policy"]) {
-    const text = render(id, session).textContent;
+    const text = snapshot(id, session.service).textContent;
     assert.ok(text.includes(commands.signal), id);
     assert.match(text, /USR1 signal must be sent by root or the service account's owner/, id);
     assert.doesNotMatch(text, /as the service user/i, id);
