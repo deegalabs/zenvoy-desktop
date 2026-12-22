@@ -195,7 +195,8 @@ button {
   color: inherit;
 }
 :where(a, button, input, summary):focus-visible,
-body:not(:focus-within) .focus {
+body:not(:focus-within) .focus,
+main:focus .focus {
   outline: 3px solid var(--fg);
   outline-offset: 4px;
   box-shadow: 0 0 0 4px var(--ink);
@@ -463,11 +464,13 @@ a.btn:active {
   gap: 6px;
 }
 .rail .nav-item {
+  position: relative;
   display: flex;
-  gap: 14px;
+  letter-spacing: -.01em;
+  gap: 12px;
   align-items: center;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 20px 0 14px;
   border-radius: 10px;
   font-weight: 500;
   color: var(--copy);
@@ -475,7 +478,7 @@ a.btn:active {
 .rail .nav-item:hover {
   background: var(--panel);
 }
-.rail [aria-current] {
+.rail .nav-item[aria-current] {
   background: var(--raised);
   color: var(--fg);
   font-weight: 700;
@@ -487,7 +490,8 @@ a.btn:active {
 }
 .rail [aria-current]::after {
   content: "";
-  margin-left: auto;
+  position: absolute;
+  right: 10px;
   width: 6px;
   height: 6px;
   flex: none;
@@ -604,7 +608,8 @@ dialog::backdrop {
   }
   .rail .nav-item {
     gap: 8px;
-    padding-inline: 12px;
+    font-size: var(--step-2);
+    padding-inline: 12px 20px;
   }
   .service,
   .actions,

@@ -257,6 +257,23 @@
   }
 }
 @media (max-width: 960px) {
+  .overview .ledger {
+    white-space: normal;
+    font-size: var(--step-2);
+  }
+  .overview .ledger :is(th, td):not(:last-child) {
+    padding-right: 8px;
+  }
+  .overview .ledger th {
+    letter-spacing: .02em;
+  }
+  .overview .ledger a {
+    gap: 4px;
+  }
+  .overview .ledger .tag {
+    padding-inline: 6px;
+    gap: 4px;
+  }
   .balances {
     grid-template-columns: 1fr;
   }
