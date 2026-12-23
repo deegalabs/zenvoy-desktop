@@ -21,12 +21,12 @@ Everything in the repository is English: code, comments, docs, commit messages, 
 
 ## Releases
 
-There is no release and no tag yet. A release tag is `vX.Y.Z`, signed, on a commit of the release branch, which is `main`. A maintainer creates it.
+There is no release and no tag yet. A release tag is `vX.Y.Z`, signed, on a commit of the release branch. A maintainer creates it.
 
 ## Decisions and follow-ups
 
 - The daemon, its commands and its rules belong to Zenvoy402. This mock shows them and does not define them: when they change there, the sample screens follow.
-- The mock stays offline and on sample data. `tests/boundaries.test.mjs` refuses networking in the sources. A change to that is a decision of its own, agreed in an issue first.
+- The mock stays offline and on sample data. `tests/boundaries.test.mjs` refuses the browser networking APIs and loopback addresses in `src/`, `scripts/` and `src-tauri/`, and fixes the content security policy, which allows no connection and only local assets. It does not recognise networking in Rust: review `src-tauri/` by hand. A change to that is a decision of its own, agreed in an issue first.
 - Anything deferred becomes a GitHub issue. No orphan TODOs.
 - Claims about security, speed or privacy need evidence next to them. What was not checked is listed as not checked in [BUILD-NOTES.md](BUILD-NOTES.md).
 
