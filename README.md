@@ -2,6 +2,8 @@
 
 A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can ask a local daemon to pay an HTTP 402 challenge with shielded Zcash. The operator controls the spending key and policy.
 
+**Status: offline mock, sample data only. The native app has never been compiled.** What was checked is the frontend: its tests, its type check, its build and a manual pass in Firefox ([BUILD-NOTES.md](BUILD-NOTES.md)).
+
 This preview runs entirely on sample testnet data. It never contacts a daemon, reads a wallet, executes a command or moves funds. It has no credential prompt. The request URL, address, policy hash, ledger, balances, service states and terminal examples are fixtures.
 
 The pause button, payment history and policy view are a mock of a planned operator channel. The daemon does not yet provide this channel.
@@ -13,9 +15,18 @@ The pause button, payment history and policy view are a mock of a planned operat
 - **Pause spending** shows **Pause requested** for 1.5 seconds before the simulated confirmation. For a request that times out after 5 seconds, open **Pause timeout example** from the screen directory, then choose **Pause spending**. The result persists across navigation for the session.
 - **Menu** opens the navigation in narrow windows. First run, deployment checks and **Controls and feedback** are reference screens.
 
-## Test offline
+## Checks
 
-With Node 24, run the tests directly from the repository root. They use Node’s TypeScript support and require no installed packages.
+There is no CI workflow, so run these by hand before a pull request:
+
+```sh
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
+
+The tests alone need no installed packages and no network. With Node 24, run them directly from the repository root. They use Node’s TypeScript support.
 
 ```sh
 node --test --test-isolation=none --test-timeout=5000 --test-force-exit
@@ -23,19 +34,22 @@ node --test --test-isolation=none --test-timeout=5000 --test-force-exit
 
 ## Build and run
 
-Use Node 24, npm, Rust with Cargo and the Tauri 2 system prerequisites for your platform. Once dependencies can be fetched, run the following from the repository root.
+The native build has not been tried on any platform. It should need Node 24, npm, Rust with Cargo and the Tauri 2 system prerequisites for your platform (on Linux, WebKit2GTK 4.1), and then:
 
 ```sh
 npm ci
-npm run typecheck
 npm run tauri build
 ```
 
-Launch `src-tauri/target/release/zenvoy-desktop` or `zenvoy-desktop.exe` on Windows. The build produces a desktop executable with embedded assets. Installer generation is disabled.
+If it succeeds, the executable is `src-tauri/target/release/zenvoy-desktop`, or `zenvoy-desktop.exe` on Windows, with the assets embedded. Installer generation is disabled.
 
-For frontend work, `npm run build` compiles TypeScript and copies the styles, artwork, fonts and font licenses to `dist/`. The application uses native DOM elements, local assets and fragment navigation. It has no runtime npm dependencies.
+`npm run build` compiles TypeScript and copies the styles, artwork, fonts and font licenses to `dist/`. The application uses native DOM elements, local assets and fragment navigation. It has no runtime npm dependencies.
 
 See [BUILD-NOTES.md](BUILD-NOTES.md) for the board changes, audit findings and verification limits.
+
+## Contributing and security
+
+The commit rules, the pull request checklist and how AI use is disclosed: [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability: [SECURITY.md](SECURITY.md).
 
 ## License
 

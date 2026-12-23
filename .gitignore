@@ -4,3 +4,25 @@ dist/
 .claude/worktrees/
 
 src-tauri/gen/
+
+# Keys, seeds and wallet files never belong in this repository.
+*.sqlite
+*.sqlite-*
+*.db
+*.seed
+*.key
+*.age
+seed*.txt
+/wallets/
+.env
+.env.*
+
+# Local Claude Code overrides
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
