@@ -11,6 +11,9 @@ src-tauri/gen/
 *.db
 *.seed
 *.key
+*.age
+seed*.txt
+/wallets/
 .env
 .env.*
 
