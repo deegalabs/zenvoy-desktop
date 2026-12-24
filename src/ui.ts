@@ -28,7 +28,7 @@ export function link(target: Screen, classes: string, ...children: Child[]) {
   return a;
 }
 
-export const more = (target: Screen, text: string) => link(target, "link", text, icon("forward", 16));
+export const more = (target: Screen, text: string) => link(target, "link", text, icon("forward"));
 
 export function button(classes: string, ...children: Child[]) {
   const button = h("button", classes, ...children);
@@ -47,21 +47,22 @@ export function modal(name: string, title: string, ...badges: Node[]) {
   return dialog;
 }
 
+export const testnet = () => span("network", "Testnet");
+
 const tags = {
-  Testnet: ["network", ""],
   "Read only": ["lock", ""],
   Approved: ["approved", ""],
   Paid: ["approved", ""],
-  Refused: ["refused", "solid"],
+  Refused: ["refused", "alert"],
   Pending: ["clock", "current"],
   Paused: ["paused", ""],
-  "Pause not confirmed": ["warning", "solid"],
+  "Pause not confirmed": ["warning", "alert"],
   "Not reachable": ["unknown", ""],
   "Not checked": ["minus", "wait"],
   "Loading service": ["clock", "current"],
   Empty: ["minus", ""],
-  Error: ["refused", "solid"],
-  "Unknown outcome": ["unknown", "solid"],
+  Error: ["refused", "alert"],
+  "Unknown outcome": ["unknown", "alert"],
   "No content": ["minus", ""],
 } as const;
 
@@ -77,7 +78,7 @@ export function title(text: string, description: string | HTMLParagraphElement, 
 let copyId = 0;
 
 export function copyable(value: HTMLElement, name = "command", primary?: HTMLButtonElement) {
-  const copy = button("copy", "Copy");
+  const copy = button("btn copy", "Copy");
   value.id = "copy-value-" + ++copyId;
   copy.setAttribute("aria-label", "Copy " + name);
   copy.setAttribute("aria-describedby", value.id);

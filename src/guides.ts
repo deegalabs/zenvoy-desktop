@@ -32,7 +32,7 @@ function topic(when: string, result: string, ...steps: Node[]) {
 
 function purchase() {
   const arrow = (from: string, to: string, text: string, side: string, reverse = false) =>
-    div("transfer " + side + (reverse ? " reverse" : ""), span("sr-only", from + " to " + to + ". "), text,
+    div("transfer " + side + (reverse ? " reverse" : ""), span("sr-only", from + " to " + to + ". "), span("transfer-label", text),
       div("row arrow", icon(reverse ? "back" : "forward", 16)));
   return h("figure", "purchase",
     h("figcaption", "label", "One report from " + policy.site),
@@ -212,7 +212,7 @@ function contents(current: Topic) {
     nav.append(item);
   }
   return h("details", "topics",
-    h("summary", "split", "Documentation topics", icon("down", 16)), label("Topics"), nav);
+    h("summary", "split", "Documentation topics", icon("down")), label("Topics"), nav);
 }
 
 function neighbors(index: number) {
@@ -220,8 +220,8 @@ function neighbors(index: number) {
   nav.setAttribute("aria-label", "Adjacent topics");
   const previous = topicIds[index - 1];
   const next = topicIds[index + 1];
-  if (previous) nav.append(link(previous, "", span("row", icon("back", 16), "Previous"), topics[previous]));
-  if (next) nav.append(link(next, "next", span("row", "Next", icon("forward", 16)), topics[next]));
+  if (previous) nav.append(link(previous, "", span("row", icon("back"), "Previous"), topics[previous]));
+  if (next) nav.append(link(next, "next", span("row", "Next", icon("forward")), topics[next]));
   return nav;
 }
 

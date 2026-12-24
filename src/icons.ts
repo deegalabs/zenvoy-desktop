@@ -72,7 +72,7 @@ function canvas(size: number, grid: number) {
   });
 }
 
-export function icon(name: Icon, size = 20) {
+export function icon(name: Icon, size = 18) {
   const image = canvas(size, 24);
   image.append(svg("path", { d: paths[name], stroke: "currentColor", "stroke-width": 2 }));
   return image;

@@ -20,7 +20,7 @@ function requestLedger() {
   return table("Recent requests", ["Time · UTC", "Site", "Requested", "Decision", "Details"],
     requests.map(({ time, amount, decision, details }) => [
       span("mono small", time), policy.site, span("mono small", zats(amount)), tag(decision),
-      details ? link(details, "", details === "denied" ? "View refusal" : "View payment", icon("chevron", 16))
+      details ? link(details, "link", details === "denied" ? "View refusal" : "View payment", icon("chevron"))
         : span("small muted", "Delivered"),
     ]));
 }
@@ -136,7 +136,7 @@ export function decision(screen: "payment" | "denied", session: Session) {
       meta("Requested", zats(row.amount)), meta("Paid", zats(paid ? row.amount : 0))),
     div("push", more("payments", "All payments")));
   return panel(screen, session,
-    div("split breadcrumb", link("overview", "link", icon("back", 16), "Overview"),
+    div("split breadcrumb", link("overview", "link", icon("back"), "Overview"),
       span("mono small muted", row.time + " UTC  /  " + policy.site)),
     summary, div("grid record", history, paid ? paymentRecord(row) : refusalAdvice()));
 }
@@ -162,16 +162,15 @@ export function unreachable(session: Session) {
       open.focus();
       dialog.showModal();
     };
-    return div("stack gap-8", h("b", "", condition), copyable(commandText(text), "command", open));
+    return div("panel stack gap-8", h("b", "", condition), copyable(commandText(text), "command", open));
   }
 
   return panel("locked", session, h("section", "context",
     indicator("unknown"), div("label accent", "Local service  /  Testnet"), h("h1", "", screens.locked),
     p("The service may be stopped, locked or not configured. Check the cause on the service host.", "lead"),
-    div("panel stack gap-16",
-      example("If the testnet service is locked", commands.unlock),
-      example("If the foreground service is stopped", commands.run),
-      example("If the wallet is not configured", commands.init))), dialog);
+    example("If the testnet service is locked", commands.unlock),
+    example("If the foreground service is stopped", commands.run),
+    example("If the wallet is not configured", commands.init)), dialog);
 }
 
 export function paused(screen: "paused" | "timeout", session: Session) {

@@ -1,7 +1,7 @@
 import { icon } from "./icons.ts";
 import { commands, signalAdvice } from "./mock/commands.ts";
 import { screens, topics, type Topic, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
-import { button, command, div, h, label, link, logo, modal, p, span, tag } from "./ui.ts";
+import { button, command, div, h, label, link, logo, modal, p, span, testnet } from "./ui.ts";
 
 type Sheet = "brand" | "components";
 type Panel = Exclude<Screen, Sheet>;
@@ -19,7 +19,7 @@ function directory(current: Screen) {
     const nav = h("nav", "grid");
     nav.setAttribute("aria-label", name);
     for (const id of ids) {
-      const item = link(id, "split", screens[id], icon("chevron", 16));
+      const item = link(id, "split", screens[id], icon("chevron"));
       if (id === current) item.setAttribute("aria-current", "page");
       item.onclick = () => dialog.close();
       nav.append(item);
@@ -30,7 +30,7 @@ function directory(current: Screen) {
 }
 
 function picker(dialog: HTMLDialogElement) {
-  const open = button("tag picker", "Mock data", icon("down", 16));
+  const open = button("btn compact picker", "Mock data", icon("down"));
   open.setAttribute("aria-haspopup", "dialog");
   open.setAttribute("aria-label", "Mock data · Preview states");
   open.onclick = () => dialog.showModal();
@@ -56,7 +56,7 @@ function rail(current: Panel) {
   if (current === "terminal") cli.setAttribute("aria-current", "page");
   else if (Object.hasOwn(topics, current)) docs.setAttribute("aria-current", current === "docs" ? "page" : "location");
   const menu = h("details", "navigation",
-    h("summary", "split", logo(), span("row", "Menu", icon("down", 16))),
+    h("summary", "split", logo(), span("row", "Menu", icon("down"))),
     div("stack rail-body", logo(), label("Operator panel"), nav, div("push"), cli, docs,
       div("railend rule stack",
         h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data"))));
@@ -85,7 +85,7 @@ function serviceActions(current: Panel, session: Session) {
   }
 
   const active = h("b", "row", icon("active"), "Active");
-  const pause = button("btn light", icon("pause"), "Pause spending");
+  const pause = button("btn", icon("pause"), "Pause spending");
   pause.onclick = () => {
     if (session.service.status !== "Active") return;
     pause.focus();
@@ -116,8 +116,7 @@ function serviceActions(current: Panel, session: Session) {
 
 function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement) {
   return h("header", "bar split",
-    div("row service", tag("Testnet"), dialog ? picker(dialog) : span("tag", "Mock data"),
-      span("small muted local-service", "Local service")),
+    div("row service", testnet(), dialog ? picker(dialog) : span("small muted", "Mock data")),
     serviceActions(current, session));
 }
 
@@ -153,7 +152,7 @@ export function sheet(current: Sheet, ...children: Node[]) {
   const home = link("overview", "", logo(34));
   home.setAttribute("aria-label", "Zenvoy402 overview");
   const tools = div("row", picker(dialog));
-  if (current !== "components") tools.prepend(tag("Testnet"));
+  if (current !== "components") tools.prepend(testnet());
   if (current === "brand") tools.append(label("01  /  Foundations"));
   if (current === "components") tools.append(label("02  /  Components"));
   const mast = h("header", "mast", div("row", home, label("/  Design system")), tools);

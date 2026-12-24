@@ -26,17 +26,6 @@
 .ledger th {
   height: 38px;
 }
-.ledger a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--fg);
-}
-.ledger a:hover {
-  text-decoration: underline;
-}
 .ledger :is(td, th):last-child {
   text-align: right;
   padding-right: 0;
@@ -270,9 +259,9 @@
   width: 96px;
   height: 96px;
 }
-.locked .panel > .stack + .stack {
-  border-top: 1px solid var(--line);
-  padding-top: 16px;
+.locked .panel {
+  padding: 18px;
+  margin: 0;
 }
 .locked .copyable {
   grid-template-columns: auto 1fr;
@@ -325,15 +314,11 @@
   :is(.overview, .payments) .ledger :is(th, td):not(:last-child) {
     padding-right: 8px;
   }
+  :is(.overview, .payments) .ledger td .mono {
+    white-space: nowrap;
+  }
   :is(.overview, .payments) .ledger th {
     letter-spacing: .02em;
-  }
-  :is(.overview, .payments) .ledger a {
-    gap: 4px;
-  }
-  :is(.overview, .payments) .ledger .tag {
-    padding-inline: 6px;
-    gap: 4px;
   }
   .balances {
     grid-template-columns: 1fr;
