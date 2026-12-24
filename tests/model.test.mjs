@@ -78,9 +78,17 @@ test("agent fixtures preserve exact codes and expose no operator details", () =>
     ["not_accepted", "fetch_failed", "busy", "too_many_requests", "invalid_request"]);
 });
 
+test("every non-root testnet command selects the service account", async () => {
+  const { commands } = await import("../src/mock/commands.ts");
+  for (const [key, command] of Object.entries(commands)) {
+    if (["signal", "unlock", "doctor"].includes(key)) continue;
+    assert.ok(command.startsWith("sudo -u zenvoy zenvoyd --dir /var/lib/zenvoy/testnet "), key);
+  }
+});
+
 test("operator examples distinguish the running signal from stopped-only operations", async () => {
   const { commands, operations, walletSetup } = await import("../src/mock/commands.ts");
-  const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
+  const service = "sudo -u zenvoy zenvoyd --dir /var/lib/zenvoy/testnet";
   assert.deepEqual(operations, [
     "# Stop new payments · Daemon running", "kill -USR1 <zenvoyd pid>",
     "# Daemon running or stopped · No ledger lock or passphrase required", `${service} status`,
@@ -89,7 +97,7 @@ test("operator examples distinguish the running signal from stopped-only operati
   ]);
   assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
     [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, `${service} run`]);
-  assert.equal(commands.doctor, `sudo /usr/local/bin/${service} doctor`);
+  assert.equal(commands.doctor, "sudo /usr/local/bin/zenvoyd --dir /var/lib/zenvoy/testnet doctor");
   assert.equal(commands.unlock, "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service");
   assert.equal(commands.send, `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`);
   assert.deepEqual(new Set([...operations, ...walletSetup].filter(line => !line.startsWith("#"))

@@ -1,18 +1,13 @@
 import { icon } from "./icons.ts";
 import { commands, signalAdvice } from "./mock/commands.ts";
 import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
-import { button, command, div, h, label, link, logo, more, span, tag } from "./ui.ts";
+import { button, command, div, h, label, link, logo, modal, more, span, tag } from "./ui.ts";
 
 type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused" | "timeout";
 type Sheet = Exclude<Screen, Panel>;
 
 function directory(current: Screen) {
-  const dialog = h("dialog", "directory");
-  dialog.setAttribute("aria-labelledby", "directory-title");
-  const title = h("h2", "", "Preview screens");
-  title.id = "directory-title";
-  const close = button("btn", "Close");
-  close.onclick = () => dialog.close();
+  const dialog = modal("directory", "Preview screens", span("tag current", "Mock data"));
   const nav = h("nav", "grid");
   for (const id of Object.keys(screens) as Screen[]) {
     const item = link(id, "split", screens[id], icon("chevron", 16));
@@ -20,7 +15,7 @@ function directory(current: Screen) {
     item.onclick = () => dialog.close();
     nav.append(item);
   }
-  dialog.append(div("split", title, span("tag current", "Mock data"), close), nav);
+  dialog.append(nav);
   return dialog;
 }
 

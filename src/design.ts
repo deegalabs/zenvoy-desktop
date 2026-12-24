@@ -1,10 +1,10 @@
 import { icon, mark } from "./icons.ts";
 import { left, policy, requests, screens, segmentSize, spent, zats } from "./mock/model.ts";
 import { sheet } from "./shell.ts";
-import { button, div, h, heading, label, link, meter, more, p, planned, span, tag, tile, title } from "./ui.ts";
+import { button, div, h, heading, label, link, logo, meter, more, p, planned, span, tag, tile, title } from "./ui.ts";
 
 const colors = [
-  ["Purple", "#BD9AFF"], ["Night", "#0F1115"], ["Panel", "#171A21"], ["Raised", "#21252E"],
+  ["Gold", "#F4B728"], ["Night", "#0F1115"], ["Panel", "#171A21"], ["Raised", "#21252E"],
   ["Outline", "#828B9C"], ["Muted", "#ADB5C4"], ["Copy", "#D1D5DF"], ["Paper", "#F3F4F7"],
 ];
 
@@ -13,13 +13,13 @@ export function brand() {
   art.src = "./brand.svg";
   art.alt = "";
   const hero = div("split brand-hero",
-    div("stack gap-24", h("h1", "logo", mark(130), span("", "zenvoy", span("accent", "402"))),
+    div("stack gap-24", logo(130, "h1"),
       p("Shielded Zcash for agent payments.", "tagline"),
       div("row gap-24", div("tile", mark(32)), div("tile reverse", mark(32, true)),
         h("p", "small muted", "The Z leaves through the only opening.", h("br", ""), "Use the mark alone when space is tight."))),
     art);
   const palette = div("rule palette",
-    div("split", label("01 / Colour"), p("Use purple for actions and progress. Pair status text with a symbol.", "small")),
+    div("split", label("01 / Colour"), p("Use gold for actions and progress. Pair status text with a symbol.", "small")),
     div("grid colors", ...colors.map(([name, hex]) =>
       div("", div("swatch " + name.toLowerCase()), h("b", "", name), div("mono muted small", hex)))));
   const typography = div("grid rule type",

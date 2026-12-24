@@ -1,5 +1,6 @@
 // Display strings only. No command here is executable by the app.
-const service = "zenvoyd --dir /var/lib/zenvoy/testnet";
+const daemon = "zenvoyd --dir /var/lib/zenvoy/testnet";
+const service = `sudo -u zenvoy ${daemon}`;
 
 export const commands = {
   init: `${service} init`,
@@ -12,8 +13,8 @@ export const commands = {
   resume: `${service} resume`,
   status: `${service} status`,
   ledger: `${service} ledger verify`,
-  unlock: `sudo ${service} unlock-service`,
-  doctor: `sudo /usr/local/bin/${service} doctor`,
+  unlock: `sudo ${daemon} unlock-service`,
+  doctor: `sudo /usr/local/bin/${daemon} doctor`,
   send: `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`,
 } as const;
 

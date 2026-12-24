@@ -73,7 +73,7 @@ function detail(symbol: Icon, name: string, ...body: (string | Node)[]) {
 
 export function terminal() {
   return sheet("terminal",
-    title("Run zenvoyd from the terminal", "Command examples assume the service account and testnet configuration are already selected.",
+    title("Run zenvoyd from the terminal", "The zenvoy account owns the testnet directory. Only unlock-service and doctor run as root.",
       more("policy", "Deployment checks"), true),
     div("grid guide",
       div("stack consoles",

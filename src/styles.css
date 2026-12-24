@@ -45,7 +45,7 @@
   --fg: #f3f4f7;
   --copy: #d1d5df;
   --muted: #adb5c4;
-  --accent: #BD9AFF;
+  --accent: #F4B728;
   --ink: #0b0d11;
   --wash: color-mix(in srgb, var(--accent) 6%, transparent);
   --halo: color-mix(in srgb, var(--accent) 34%, transparent);
@@ -384,6 +384,11 @@ h1:focus {
 .copyable :is(code, bdi) {
   overflow-wrap: anywhere;
   user-select: all;
+}
+.token {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .copy {
   padding: 4px 10px;

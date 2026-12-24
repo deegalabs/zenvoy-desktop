@@ -18,7 +18,8 @@ export const p = (text: string, classes = "") => h("p", classes, text);
 export const heading = (text: string) => h("h2", "", text);
 export const label = (text: string) => div("label", text);
 export const tile = (name: Icon, lit = true) => span(lit ? "tile lit" : "tile", icon(name, 24));
-export const logo = (size = 32) => div("logo", mark(size), span("", "zenvoy", span("accent", "402")));
+export const logo = (size = 32, tag: "div" | "h1" = "div") =>
+  h(tag, "logo", mark(size), span("", "Zenvoy", span("accent", "402")));
 export const planned = () => span("tag planned", "Planned");
 
 export function link(target: Screen, classes: string, ...children: Child[]) {
@@ -33,6 +34,17 @@ export function button(classes: string, ...children: Child[]) {
   const button = h("button", classes, ...children);
   button.type = "button";
   return button;
+}
+
+export function modal(name: string, title: string, ...badges: Node[]) {
+  const dialog = h("dialog", name);
+  const heading = h("h2", "", title);
+  heading.id = name + "-title";
+  dialog.setAttribute("aria-labelledby", heading.id);
+  const close = button("btn", "Close");
+  close.onclick = () => dialog.close();
+  dialog.append(div("split", heading, ...badges, close));
+  return dialog;
 }
 
 const tags = {
@@ -64,7 +76,7 @@ export function title(text: string, description: string | HTMLParagraphElement, 
 
 let copyId = 0;
 
-export function copyable(value: HTMLElement, name = "command") {
+export function copyable(value: HTMLElement, name = "command", primary?: HTMLButtonElement) {
   const copy = button("copy", "Copy");
   value.id = "copy-value-" + ++copyId;
   copy.setAttribute("aria-label", "Copy " + name);
@@ -86,11 +98,18 @@ export function copyable(value: HTMLElement, name = "command") {
     }
     clear = window.setTimeout(() => { feedback.textContent = ""; }, 4000);
   };
-  return div("copyable", value, copy, feedback);
+  if (primary) primary.setAttribute("aria-describedby", value.id);
+  return div("copyable", value, ...(primary ? [primary] : []), copy, feedback);
+}
+
+// Keep flags and paths together where they fit. Preserve the exact spaces for Copy.
+export function commandText(text: string, classes = "cmd") {
+  return h("code", classes, ...text.split(/(\s+)/).map(part =>
+    /[-/]/.test(part) ? span("token", part) : part));
 }
 
 export function command(text: string, classes = "") {
-  return copyable(h("code", classes, text));
+  return copyable(commandText(text, classes));
 }
 
 export function address(caption: string) {

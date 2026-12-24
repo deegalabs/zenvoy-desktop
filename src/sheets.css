@@ -168,7 +168,7 @@ pre {
   border: 1px solid var(--line);
   margin-bottom: 9px;
 }
-.swatch.purple { background: var(--accent); }
+.swatch.gold { background: var(--accent); }
 .swatch.night { background: var(--bg); }
 .swatch.panel { background: var(--panel); }
 .swatch.raised { background: var(--raised); }
@@ -254,6 +254,15 @@ pre {
   }
   .console .commands, .console pre, .console-title {
     padding: 16px;
+  }
+  .terminal .console .commands {
+    padding-inline: 12px;
+  }
+  .terminal .copyable {
+    column-gap: 8px;
+  }
+  .terminal code {
+    font-size: 0.875rem;
   }
   .detail > div {
     min-width: 0;

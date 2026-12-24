@@ -63,8 +63,8 @@ test("the entire locked screen is status and terminal text with no input or edit
     assert.doesNotMatch(node.name, /^(input|textarea|select|form)$/);
     if (node.name === "button") {
       assert.equal(node.type, "button");
-      assert.equal(node.textContent, "Copy");
-      assert.equal(node.attributes.get("aria-label"), "Copy command");
+      assert.ok(["Copy", "Open in terminal", "Close"].includes(node.textContent));
+      if (node.textContent === "Copy") assert.equal(node.attributes.get("aria-label"), "Copy command");
     }
     assert.ok(!node.attributes.has("contenteditable"));
     assert.ok(!("contentEditable" in node));
@@ -74,8 +74,46 @@ test("the entire locked screen is status and terminal text with no input or edit
   assert.match(view.textContent, /Not reachable/);
   assert.match(view.textContent, /If the testnet service is locked/);
   assert.deepEqual([...view.elements()].filter(node => node.name === "code").map(node => node.textContent),
-    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service", "zenvoyd --dir /var/lib/zenvoy/testnet run", "zenvoyd --dir /var/lib/zenvoy/testnet init"]);
+    ["sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service",
+      "sudo -u zenvoy zenvoyd --dir /var/lib/zenvoy/testnet run",
+      "sudo -u zenvoy zenvoyd --dir /var/lib/zenvoy/testnet init"]);
   assert.doesNotMatch(view.textContent, /passphrase|wallet locked|service restarted|[•●]{2,}/i);
+});
+
+test("each terminal preview opens only inert text and Close, with no input or execution", async t => {
+  const view = snapshot("locked");
+  const dialog = [...view.elements()].find(node => node.name === "dialog");
+  const rows = [...view.elements()].filter(node => node.className === "copyable");
+  assert.equal(rows.length, 3);
+  const unexpected = t.mock.fn();
+  globalThis.window = { open: unexpected, __TAURI_INTERNALS__: { invoke: unexpected } };
+  navigator.clipboard = { writeText: unexpected };
+  t.after(() => {
+    delete globalThis.window;
+    delete navigator.clipboard;
+  });
+
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  for (const [index, row] of rows.entries()) {
+    const [value, open, copy] = row.children;
+    assert.equal(value.textContent, [commands.unlock, commands.run, commands.init][index]);
+    assert.equal(open.textContent, "Open in terminal");
+    assert.equal(open.className, "btn primary");
+    assert.equal(open.attributes.get("aria-describedby"), value.id);
+    assert.equal(copy.textContent, "Copy");
+    await open.onclick();
+    assert.equal(dialog.open, true);
+    assert.equal(document.activeElement, open);
+    assert.deepEqual(controls(view), allowedControls("Active").locked);
+    const nodes = [...dialog.elements()];
+    assert.deepEqual(nodes.filter(node => node.name === "code").map(node => node.textContent), [value.textContent]);
+    assert.equal(nodes.find(node => node.name === "p").textContent,
+      "Preview. The app would open your terminal with this command typed. You check it, press Enter and type any password there. The app never sees it.");
+    nodes.find(node => node.name === "button").onclick();
+    assert.equal(dialog.open, false);
+    assert.equal(unexpected.mock.callCount(), 0);
+  }
 });
 
 test("deployment requirements and first run show no invented observations", () => {
@@ -120,10 +158,10 @@ const directory = [
   "#terminal Operator CLI", "#brand Brand foundations", "#components Controls and feedback",
 ];
 const rail = [
-  "details navigation", "summary zenvoy402Menu", "#overview Overview", "#payments Payments",
+  "details navigation", "summary Zenvoy402Menu", "#overview Overview", "#payments Payments",
   "#policy Policy & checks", "#setup First run", "#terminal Operator CLI",
 ];
-const sheet = ["#overview zenvoy402 (Zenvoy402 overview)", picker];
+const sheet = ["#overview Zenvoy402 (Zenvoy402 overview)", picker];
 const ledger = ["#states Request states", "#denied View refusal", "#payment View payment"];
 const copy = key => "Copy command " + commands[key];
 const pin = "Copy testnet pin " + policy.pin;
@@ -152,7 +190,8 @@ function allowedControls(status) {
     denied: panel("denied", "#overview Overview", "#payments All payments", "#policy Review the saved rule"),
     policy: panel("policy", "#terminal Operator commands", pin, "Copy policy hash " + policyHash, copy("doctor")),
     setup: panel("setup", "#terminal Open setup guide", "#terminal Review operator commands"),
-    locked: panel("locked", copy("unlock"), copy("run"), copy("init")),
+    locked: panel("locked", ...["unlock", "run", "init"].flatMap(key => ["button Open in terminal", copy(key)]),
+      "dialog terminal-preview", "button Close"),
     paused: panel("paused", ...guide),
     timeout: panel("timeout", ...guide),
     states: [...sheet, "#denied View a refused request", "#setup View setup steps", "#agent View agent guide",
@@ -232,6 +271,10 @@ test("all routes have a visible badge, one heading and only internal navigation"
     const view = snapshot(id);
     const nodes = [...view.elements()];
     assert.equal(nodes.filter(node => node.name === "h1").length, 1, id);
+    for (const logo of nodes.filter(node => node.className === "logo")) {
+      assert.equal(logo.textContent, "Zenvoy402");
+      assert.equal([...logo.elements()].find(node => node.className === "accent").textContent, "402");
+    }
     const header = nodes.find(node => node.name === "header");
     assert.ok(header.textContent.includes("Mock data"), id);
     for (const node of nodes) {
@@ -389,7 +432,8 @@ test("keyboard copy controls write only displayed reference text, pin or hash an
     const view = snapshot(id);
     for (const row of view.elements()) {
       if (row.className !== "copyable") continue;
-      const [value, button, status] = row.children;
+      const [value] = row.children;
+      const [button, status] = row.children.slice(-2);
       assert.equal(button.name, "button");
       assert.equal(button.type, "button");
       assert.equal(button.textContent, "Copy");
@@ -402,7 +446,7 @@ test("keyboard copy controls write only displayed reference text, pin or hash an
   }
   assert.deepEqual(new Set(copied), expected);
 
-  const [value, copy, status] = [...snapshot("locked").elements()]
+  const [value, , copy, status] = [...snapshot("locked").elements()]
     .find(node => node.className === "copyable").children;
   value.isConnected = true;
   let selected;

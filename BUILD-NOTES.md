@@ -10,12 +10,12 @@ The app uses native DOM elements, TypeScript and a single Tauri 2.11.6 window. L
 
 ## Changes from the boards
 
-The 2026-12-22 architecture decisions take precedence. The desktop uses the pay page’s `#BD9AFF` accent across the tokens, logo and artwork. Each screen shows **Mock data**. The badge opens the local directory on screens with a picker. Links to V5Docs lead to included references or the directory. At narrow widths, the rail becomes a collapsible **Menu** and the ledger rows reflow into labelled entries.
+The 2026-12-22 architecture decisions take precedence. The desktop now uses brand gold (`#F4B728`) for the accent, Zenvoy402 wordmark, artwork and app icons. Each screen shows **Mock data**. The badge opens the local directory on screens with a picker. Links to V5Docs lead to included references or the directory. At narrow widths, the rail becomes a collapsible **Menu** and the ledger rows reflow into labelled entries.
 
 | Board | Changes |
 | --- | --- |
 | V5AppFirstRun | **Setup instructions** gives five terminal steps. Both guide links open Operator CLI. |
-| V5AppLocked | **Not reachable** covers a stopped, locked or unconfigured service. Each cause has a conditional terminal reference. The screen has no inputs and command buttons only copy text. |
+| V5AppLocked | **Not reachable** covers a stopped, locked or unconfigured service. Each command pairs **Copy** with a simulated **Open in terminal** dialog that shows the command without running it or accepting input. A real terminal launch requires its own security review. |
 | V5AppHome | The description and service bar follow the mock state. The budget includes fee ceilings and shows the per-call cap with the budget. |
 | V5AppPayment | The payment detail shows a past agent payment, its guard decision and its budget charge. The separate Payments list opens from the rail and the payment detail. There is no manual-payment flow. |
 | V5AppPolicyChecks | **Running policy** shows the full testnet pin and a mock hash computed as SHA-256 of `JSON.stringify(policy)`. All four check results read **Not checked**. Doctor guidance shows the example absolute path and the condition for establishing isolation. |
@@ -24,7 +24,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | V5AppStates | The reference gallery links to the interactive timeout example and includes the signal for a running daemon. The paused request has its own refusal message. |
 | V5Agent | The operator guide opens First run. The inert response JSON includes `retryable` and `owner_action`. |
 | V5Terminal | Terminal references distinguish running and stopped operations. Policy editing is described as a file edit followed by the check. Recovery words are available through the backup command in the terminal. The manual-send syntax is shown as code. Copy controls only copy displayed text. |
-| V5Brand | The artwork and palette use `#BD9AFF`. DM Sans and DM Mono are packaged locally. |
+| V5Brand | The artwork and palette use Gold (`#F4B728`). DM Sans and DM Mono are packaged locally. |
 | V5Components | The gallery shows action and focus examples without an editable field or simulated focus ring. Mainnet appears only as an opt-in label. |
 
 ## Desktop audit findings
@@ -34,7 +34,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | Finding | Result |
 | --- | --- |
 | B-1 | fixed. Running-daemon instructions use `kill -USR1 <zenvoyd pid>`. Status works whether the daemon is running or stopped. Pause by reason, resume and ledger verification require a stopped daemon. |
-| B-2 | fixed. The service commands include the testnet directory, including `policy-check` for `policy.toml`, `backup` for recovery words and `unlock-service`. Doctor uses an example absolute path under sudo. Manual send shows the full syntax as reference text. |
+| B-2 | fixed. Service commands use `sudo -u zenvoy` for the account that owns the testnet directory. Only `unlock-service` and `doctor` use root. Examples include `policy-check` for `policy.toml` and `backup` for recovery words. Doctor uses an example absolute path. Manual send shows the full syntax as reference text. |
 | B-3 | fixed. Regenerated `package-lock.json` from `https://registry.npmjs.org/`. All 15 resolved entries have SHA-512 integrity hashes. A clean `npm ci` passed. |
 | B-4 | fixed. The pause route shows **Spending active** before any request and only reports **Paused** after confirmation. |
 | B-5 | fixed. Removed the editable cap demonstration. |
@@ -75,7 +75,7 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 | B11 | fixed. The rolling budget includes fee ceilings and the per-call cap appears with the budget. |
 | B12 | fixed. The overview and detail use **Payee mismatch**. |
 | B13 | fixed. Removed the **Planned** tag from the rail. |
-| Shared accent (A13 / B13 in the overview) | fixed. The desktop matches the pay page at `#BD9AFF`. |
+| Shared accent (A13 / B13 in the overview) | fixed. The desktop originally matched the pay page at `#BD9AFF`. Brand gold (`#F4B728`) has since replaced that accent. |
 
 ### Accessibility
 
@@ -110,8 +110,16 @@ The 2026-12-22 architecture decisions take precedence. The desktop uses the pay 
 
 ## Verification
 
+### Gold update
+
+- All 30 tests passed. Type checking and the frontend build passed. The original artwork and command examples failed the new checks. In a temporary copy, restoring the old icons, inserting an input on click and calling a stubbed native bridge each failed their respective tests.
+- Offline Firefox 153 loaded all six local font faces. Screenshot review covered all 14 screens at 1280 px, Overview, Not reachable and Operator CLI at 390 px, and the terminal preview at both widths. Close and Escape returned focus to the launcher. Gold text measured at least 8.51:1 against its backgrounds. Ink on gold measured 10.79:1.
+- Native behavior remains unverified. All operator commands stayed display text.
+
+### Earlier checks
+
 - After deleting `node_modules`, `npm ci` with Node.js 24.21.0 and npm 11.19.0 reported `added 5 packages, and audited 6 packages in 908ms` and `found 0 vulnerabilities`. The lockfile includes optional CLI binaries for other platforms, including Linux RISC-V in 2.11.5.
 - `npm test` passed all 25 tests, including the Tauri CLI and crate version check. `npm run typecheck` and `npm run build` passed. All six WOFF2 files and both licenses in `dist/fonts` matched the installed Fontsource files byte for byte.
 - Earlier Rust formatting checks passed. The Cargo check above covered manifest metadata only (`--no-deps`).
 - A manual Firefox check covered the emitted frontend at five viewport sizes from 320 to 1,320 CSS pixels wide, including 400×300 for the effective area of the minimum window at 200% zoom. Checks covered route overflow, badge visibility, keyboard navigation and copy, measured header offsets and in-place pause confirmation and timeout. The browser used fallback fonts.
-- Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts remain unverified. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.
+- Native zoom, clipboard behavior, screen reader announcements and browser rendering with the bundled fonts were unverified in that pass. Operator CLI strings were checked as display text. No operator command or live daemon operation was exercised.

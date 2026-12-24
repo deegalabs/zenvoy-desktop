@@ -7,7 +7,7 @@ import {
 import { exampleResponse } from "./mock/states.ts";
 import { panel, watchStatus, type Session } from "./shell.ts";
 import {
-  address, command, copyable, div, h, heading, label, link, meta, meter, more, p, span, table,
+  address, button, command, commandText, copyable, div, h, heading, label, link, meta, meter, modal, more, p, span, table,
   tag, tile, title, track, wire,
 } from "./ui.ts";
 
@@ -145,13 +145,32 @@ function indicator(symbol: Icon) {
 }
 
 export function unreachable(session: Session) {
+  const dialog = modal("terminal-preview", "Terminal preview");
+  const terminal = div("console");
+  const notice = p("Preview. The app would open your terminal with this command typed. You check it, press Enter and type any password there. The app never sees it.");
+  notice.id = "terminal-notice";
+  dialog.setAttribute("aria-describedby", notice.id);
+  dialog.append(terminal, notice);
+
+  function example(condition: string, text: string) {
+    const open = button("btn primary", icon("terminal"), "Open in terminal");
+    open.setAttribute("aria-haspopup", "dialog");
+    open.onclick = () => {
+      terminal.replaceChildren(commandText(text));
+      // Native dialog dismissal restores the element focused at showModal().
+      open.focus();
+      dialog.showModal();
+    };
+    return div("stack gap-8", h("b", "", condition), copyable(commandText(text), "command", open));
+  }
+
   return panel("locked", session, h("section", "context",
     indicator("unknown"), div("label accent", "Local service  /  Testnet"), h("h1", "", screens.locked),
     p("The service may be stopped, locked or not configured. Check the cause on the service host.", "lead"),
-    div("panel stack gap-16", div("split", label("Terminal only"), icon("terminal", 24)),
-      div("command", "If the testnet service is locked", command(commands.unlock)),
-      div("command", "If the foreground daemon is stopped", command(commands.run)),
-      div("command", "If the wallet is not configured", command(commands.init)))));
+    div("panel stack gap-16",
+      example("If the testnet service is locked", commands.unlock),
+      example("If the foreground daemon is stopped", commands.run),
+      example("If the wallet is not configured", commands.init))), dialog);
 }
 
 export function paused(screen: "paused" | "timeout", session: Session) {
