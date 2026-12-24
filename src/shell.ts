@@ -52,10 +52,12 @@ function rail(current: Panel) {
     nav.append(item);
   }
   const docs = link("docs", "nav-item", icon("docs"), "Documentation");
-  if (Object.hasOwn(topics, current)) docs.setAttribute("aria-current", current === "docs" ? "page" : "location");
+  const cli = link("terminal", "nav-item", icon("terminal"), "Operator CLI");
+  if (current === "terminal") cli.setAttribute("aria-current", "page");
+  else if (Object.hasOwn(topics, current)) docs.setAttribute("aria-current", current === "docs" ? "page" : "location");
   const menu = h("details", "navigation",
     h("summary", "split", logo(), span("row", "Menu", icon("down", 16))),
-    div("stack rail-body", logo(), label("Operator panel"), nav, div("push"), docs,
+    div("stack rail-body", logo(), label("Operator panel"), nav, div("push"), cli, docs,
       div("railend rule stack",
         h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data"))));
   return h("aside", "rail", menu);

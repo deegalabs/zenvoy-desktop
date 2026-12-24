@@ -170,7 +170,7 @@ const docs = {
 const links = Object.entries(docs).map(([id, title]) => "#" + id + " " + title);
 const rail = [
   "details navigation", "summary Zenvoy402Menu", "#overview Overview", "#payments Payments",
-  "#policy Policy & checks", "#setup First run", "#docs Documentation",
+  "#policy Policy & checks", "#setup First run", "#terminal Operator CLI", "#docs Documentation",
 ];
 const sheet = ["#overview Zenvoy402 (Zenvoy402 overview)", picker];
 const ledger = ["#states When something goes wrong", "#denied View refusal", "#payment View payment"];
@@ -504,8 +504,8 @@ test("documentation topics reach every article in order with the operator shell"
     const view = snapshot(current);
     const rail = findNode(view, node => node.className === "rail");
     const selected = findNode(rail, node => node.attributes.has("aria-current"));
-    assert.equal(selected.textContent, "Documentation");
-    assert.equal(selected.href, entry.href);
+    assert.equal(selected.textContent, current === "terminal" ? "Operator CLI" : "Documentation");
+    assert.equal(selected.href, current === "terminal" ? "#terminal" : entry.href);
     assert.ok(findNode(view, node => node.name === "header").textContent.includes("Testnet"));
     const article = findNode(view, node => node.name === "article");
     assert.equal(findNode(article, node => node.name === "h1").textContent, title);
