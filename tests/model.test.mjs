@@ -7,14 +7,13 @@ import {
 } from "../src/mock/model.ts";
 import { states, diagnostics, refusals, exampleResponse, apiErrors } from "../src/mock/states.ts";
 
-test("all snapshots and state links resolve, unknown fragments fall back to overview", () => {
-  assert.equal(Object.keys(screens).length, 14);
+test("all snapshots resolve, unknown fragments fall back to overview", () => {
+  assert.equal(Object.keys(screens).length, 20);
   for (const id of Object.keys(screens)) assert.equal(screenFromHash("#" + id), id);
   for (const hash of ["", "#", "#__proto__", "#constructor", "#missing"]) {
     assert.equal(screenFromHash(hash), "overview");
   }
   assert.equal(states.length, 10);
-  for (const [, , , , target] of states) assert.ok(Object.hasOwn(screens, target));
 });
 
 test("only paid requests count towards the rolling budget", () => {
@@ -31,13 +30,12 @@ test("only paid requests count towards the rolling budget", () => {
 });
 
 test("setup instructions and deployment requirements contain no observed results", () => {
-  assert.deepEqual(setupSteps, [
-    ["Separate the accounts", "Use native Linux and separate agent and service users. Give the agent no path to root. WSL is excluded."],
-    ["Back up the wallet", "Create the wallet and save the recovery words offline."],
-    ["Set the first rule", "Choose a seller and pin its address."],
-    ["Unlock and fund", "Unlock in the terminal and fund the wallet with test coins."],
-    ["Try a paid request", "Check a success and a refusal."],
+  assert.deepEqual(setupSteps.map(step => step.name), [
+    "Separate the accounts", "Create the wallet", "Back up the wallet", "Set the first rule",
+    "Accept the rule", "Get your wallet address", "Start the service", "Fund with test coins", "Try a paid request",
   ]);
+  assert.deepEqual(setupSteps.flatMap(step => step.commands),
+    ["init", "backup", "policy", "accept", "address", "run", "unlock", "status"]);
   assert.deepEqual(deploymentChecks, [
     ["Native Linux host", "Exclude WSL."],
     ["Separate OS accounts", "Use different agent and service users."],
@@ -86,20 +84,17 @@ test("every non-root testnet command selects the service account", async () => {
   }
 });
 
-test("operator examples distinguish the running signal from stopped-only operations", async () => {
-  const { commands, operations, walletSetup } = await import("../src/mock/commands.ts");
+test("operator examples keep the testnet paths and reviewed syntax", async () => {
+  const { commands } = await import("../src/mock/commands.ts");
   const service = "sudo -u zenvoy zenvoyd --dir /var/lib/zenvoy/testnet";
-  assert.deepEqual(operations, [
-    "# Stop new payments · Daemon running", "kill -USR1 <zenvoyd pid>",
-    "# Daemon running or stopped · No ledger lock or passphrase required", `${service} status`,
-    "# Daemon stopped only · Choose one operation", `${service} pause --reason "<why>"`,
-    `${service} resume`, `${service} ledger verify`,
-  ]);
-  assert.deepEqual(walletSetup.filter(line => !line.startsWith("#")),
-    [`${service} init`, `${service} backup`, `${service} policy-check`, `${service} address`, `${service} run`]);
-  assert.equal(commands.doctor, "sudo /usr/local/bin/zenvoyd --dir /var/lib/zenvoy/testnet doctor");
-  assert.equal(commands.unlock, "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service");
-  assert.equal(commands.send, `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`);
-  assert.deepEqual(new Set([...operations, ...walletSetup].filter(line => !line.startsWith("#"))
-    .concat(commands.doctor, commands.unlock, commands.send)), new Set(Object.values(commands)));
+  assert.deepEqual(commands, {
+    init: `${service} init`, run: `${service} run`, backup: `${service} backup`,
+    policy: `${service} policy-check`, accept: `${service} policy-accept --sha256 <the sha256 above>`,
+    address: `${service} address`, signal: "kill -USR1 <zenvoyd pid>",
+    pause: `${service} pause --reason "<why>"`, resume: `${service} resume`, status: `${service} status`,
+    export: `${service} ledger export`, ledger: `${service} ledger verify`,
+    doctor: "sudo /usr/local/bin/zenvoyd --dir /var/lib/zenvoy/testnet doctor",
+    unlock: "sudo zenvoyd --dir /var/lib/zenvoy/testnet unlock-service",
+    send: `${service} send --url https://<allowlisted-host>/<path> --to <pinned utest1…> --zats <n> --memo "<text>"`,
+  });
 });

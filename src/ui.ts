@@ -102,10 +102,10 @@ export function copyable(value: HTMLElement, name = "command", primary?: HTMLBut
   return div("copyable", value, ...(primary ? [primary] : []), copy, feedback);
 }
 
-// Keep flags and paths together where they fit. Preserve the exact spaces for Copy.
+// Keep each argument intact, including placeholders with spaces. Copy reads textContent.
 export function commandText(text: string, classes = "cmd") {
-  return h("code", classes, ...text.split(/(\s+)/).map(part =>
-    /[-/]/.test(part) ? span("token", part) : part));
+  return h("code", classes, ...text.split(/(<[^>]+>|\S+)/).map(part =>
+    part.trim() ? span("token", part) : part));
 }
 
 export function command(text: string, classes = "") {

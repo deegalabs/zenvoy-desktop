@@ -1,5 +1,5 @@
 import { brand, components } from "./design.ts";
-import { agent, serviceStates, terminal } from "./guides.ts";
+import { guide } from "./guides.ts";
 import type { Screen } from "./mock/model.ts";
 import { decision, overview, paused, payments, policyChecks, setup, unreachable } from "./owner.ts";
 import type { Session } from "./shell.ts";
@@ -15,10 +15,8 @@ export function render(screen: Screen, session: Session) {
     case "locked": return unreachable(session);
     case "paused":
     case "timeout": return paused(screen, session);
-    case "states": return serviceStates();
-    case "agent": return agent();
-    case "terminal": return terminal();
     case "brand": return brand();
     case "components": return components();
+    default: return guide(screen, session);
   }
 }

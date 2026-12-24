@@ -114,6 +114,9 @@
   gap: 16px;
   position: relative;
 }
+.steps .track {
+  align-items: center;
+}
 .steps .track:not(:last-child) {
   padding-bottom: 20px;
 }

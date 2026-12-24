@@ -1,4 +1,21 @@
-// Each route is an independent snapshot of the same testnet demonstration.
+import type { Command } from "./commands.ts";
+
+// In reading order. Keep the original agent, states and terminal fragments.
+export const topics = {
+  docs: "What Zenvoy402 does",
+  "first-payment": "Set up for the first time",
+  rules: "Decide what can be spent",
+  "read-panel": "Read the panel",
+  pause: "Pause and resume",
+  agent: "Connect an agent",
+  states: "When something goes wrong",
+  terms: "Words used here",
+  terminal: "All commands",
+} as const;
+
+export type Topic = keyof typeof topics;
+export const topicIds = Object.keys(topics) as Topic[];
+
 export const screens = {
   overview: "Spending overview",
   payments: "Payments",
@@ -9,9 +26,7 @@ export const screens = {
   locked: "Not reachable",
   paused: "Pause status",
   timeout: "Pause timeout example",
-  states: "Service and payment states",
-  agent: "Agent API",
-  terminal: "Operator CLI",
+  ...topics,
   brand: "Brand foundations",
   components: "Controls and feedback",
 } as const;
@@ -63,13 +78,54 @@ export const deploymentChecks = [
   ["Service files", "Prevent the agent from modifying the policy or ledger."],
 ] as const;
 
-export const setupSteps = [
-  ["Separate the accounts", "Use native Linux and separate agent and service users. Give the agent no path to root. WSL is excluded."],
-  ["Back up the wallet", "Create the wallet and save the recovery words offline."],
-  ["Set the first rule", "Choose a seller and pin its address."],
-  ["Unlock and fund", "Unlock in the terminal and fund the wallet with test coins."],
-  ["Try a paid request", "Check a success and a refusal."],
-] as const;
+export const setupSteps: { name: string; detail: string; commands: Command[]; request?: boolean }[] = [
+  {
+    name: "Separate the accounts",
+    detail: "Use native Linux. Give the agent its own account, separate from yours and the service’s. Block access to root, Docker, service logs and wallet files. WSL is outside the isolation claim.",
+    commands: [],
+  },
+  {
+    name: "Create the wallet",
+    detail: "Use the owner terminal on the service host. Create a testnet wallet under the zenvoy account. Keep the passphrase out of agent prompts and logs.",
+    commands: ["init"],
+  },
+  {
+    name: "Back up the wallet",
+    detail: "Write down the recovery words offline before adding funds. The app never asks for your passphrase or recovery words.",
+    commands: ["backup"],
+  },
+  {
+    name: "Set the first rule",
+    detail: `Stop the service. Edit policy.toml in the terminal. Allow one site, such as ${policy.site}. Confirm the seller’s shielded address separately and save it as pay_to. The sample allows ${zats(policy.perCall)} per payment and ${zats(policy.daily)} per 24 hours, with a ${zats(policy.feeCeiling)} fee ceiling. Check the file.`,
+    commands: ["policy"],
+  },
+  {
+    name: "Accept the rule",
+    detail: "Read the summary. If it matches your intent, replace the placeholder with the printed hash and enter your passphrase when asked. The service will refuse unaccepted changes.",
+    commands: ["accept"],
+  },
+  {
+    name: "Get your wallet address",
+    detail: "Print your own testnet address. Keep the address beginning with utest1 for funding.",
+    commands: ["address"],
+  },
+  {
+    name: "Start the service",
+    detail: "Start it one way: in the foreground with run, or as the installed systemd service with unlock-service. Both ask for your passphrase. Leave it running.",
+    commands: ["run", "unlock"],
+  },
+  {
+    name: "Fund with test coins",
+    detail: "Request test ZEC from a testnet faucet using your wallet address. Wait for the wallet to sync and for spendable_notes to rise above zero.",
+    commands: ["status"],
+  },
+  {
+    name: "Try a paid request",
+    detail: `Have the agent send a pay_and_fetch request to your local service for the allowed seller’s page. The example uses a ${zats(requests[1].amount)} report. In the demo, also test a changed payee address.`,
+    request: true,
+    commands: [],
+  },
+];
 
 export const pauseReason = "Operator action";
 export const confirmationDelay = 1500;
