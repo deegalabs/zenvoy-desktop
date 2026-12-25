@@ -55,6 +55,10 @@ See [BUILD-NOTES.md](BUILD-NOTES.md) for the board changes, audit findings and v
 
 The commit rules, the pull request checklist and how AI use is disclosed: [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability: [SECURITY.md](SECURITY.md).
 
+## Updates
+
+News about Zenvoy402: [@Zenvoy402 on X](https://x.com/Zenvoy402).
+
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option. Two exceptions keep their own licenses: the bundled DM Sans and DM Mono fonts, whose license files the build copies to `dist/fonts/`, and the `setup` icon, which is from Feather (MIT), as noted in `src/icons.ts`.
