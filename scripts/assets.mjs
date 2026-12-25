@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync } from "node:fs";
 
-for (const file of ["index.html", "styles.css", "owner.css", "sheets.css", "brand.svg"]) {
+for (const file of ["index.html", "styles.css", "owner.css", "sheets.css", "brand.svg", "icon.svg"]) {
   copyFileSync(`src/${file}`, `dist/${file}`);
 }
 

@@ -231,6 +231,13 @@ svg {
 :is(button, a, summary):active {
   background: var(--pressed);
 }
+/* The logo is a mark, not a button: no box behind it, only the frame lights up. */
+:is(a, summary):has(> .logo):is(:hover, :active) {
+  background: none;
+}
+:is(a, summary):has(> .logo):hover .logo svg {
+  color: var(--accent);
+}
 :is(button, a, summary):is(:disabled, [aria-disabled="true"]) {
   background: transparent;
   border-color: var(--line);
