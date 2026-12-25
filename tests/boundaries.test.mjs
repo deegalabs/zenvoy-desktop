@@ -87,6 +87,12 @@ test("the accent, artwork and design sheet use brand gold without legacy purple"
   assert.match(read("src/sheets.css"), /\.swatch\.gold/);
 });
 
+test("the page has a gold tab icon and the build copies it", () => {
+  assert.match(read("src/index.html"), /<link rel="icon" href="\.\/icon\.svg" type="image\/svg\+xml">/);
+  assert.match(read("src/icon.svg"), /#F4B728/i);
+  assert.match(read("scripts/assets.mjs"), /"icon\.svg"/);
+});
+
 test("both native icons match the reviewed gold PNG", () => {
   const png = readFileSync("src-tauri/icons/icon.png");
   const ico = readFileSync("src-tauri/icons/icon.ico");
