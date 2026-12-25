@@ -1,18 +1,18 @@
-import { signalAdvice } from "./commands.ts";
-import { pauseTimeout, policy, type Screen } from "./model.ts";
+import { signalAdvice, type Command } from "./commands.ts";
+import { pauseTimeout, policy } from "./model.ts";
 
-export const states = [
-  ["Loading service", "Checking the ledger", "Waiting for zenvoyd to verify the spending record. Totals are unavailable.", "View setup steps", "setup"],
-  ["Empty", "No requests yet", "The service is ready. Use test coins for the first paid request.", "View agent guide", "agent"],
-  ["Error", "Connection lost", "The daemon may still be spending. Pause on the service host if needed.", "Open pause guide", "terminal"],
-  ["Pause not confirmed", "The daemon may still be spending", `No confirmation after ${pauseTimeout / 1000} seconds. ${signalAdvice}`, "View timeout example", "timeout"],
-  ["Paused", "New payments blocked", "Approved payments can still complete. Resume in the operator terminal.", "Review pause", "paused"],
-  ["Not reachable", "Service unavailable", "The service may be stopped, locked or not configured.", "View service state", "locked"],
-  ["Pending", "Waiting for the seller", "50,000 zats were sent. Wait for the response. Do not pay again.", "View delivery guidance", "agent"],
-  ["Unknown outcome", "Send status unknown", "The service stopped responding. Check whether 50,000 zats left the wallet. Do not resend.", "Review ledger commands", "terminal"],
-  ["No content", "Paid without delivery", "The payment counts against your budget. Contact the seller before trying again.", "Review payment history", "payments"],
-  ["Refused", "No funds sent", "The daemon stopped the request before signing. Review the operator diagnostics.", "Inspect refusal", "denied"],
-] as const satisfies readonly [string, string, string, string, Screen][];
+export const states: { symptom: string; advice: string; command?: Command }[] = [
+  { symptom: "The service is still loading", advice: "The service is checking the ledger. Wait for verification before relying on totals." },
+  { symptom: "The payments list is empty", advice: "There are no requests yet. Use test coins for the first paid page." },
+  { symptom: "The panel cannot reach the service", advice: "The service may be stopped, locked or unconfigured. Check the host. Start a stopped service in the terminal, or create a wallet if none exists.", command: "status" },
+  { symptom: "The panel lost its connection", advice: "The panel lost contact. Spending may continue. If you need to stop it, signal the running service as described below." },
+  { symptom: "The panel says “Pause not confirmed”", advice: `No reply arrived within ${pauseTimeout / 1000} seconds. Spending may continue. ${signalAdvice}`, command: "signal" },
+  { symptom: "Spending is paused", advice: "New requests are blocked. Earlier approvals may still complete. Check why spending stopped and review the ledger before resuming in the terminal." },
+  { symptom: "A payment is still pending", advice: "The service is waiting for the seller. Wait for this request to finish. Do not start another payment." },
+  { symptom: "You cannot tell whether the payment went through", advice: "A lost reply can hide a payment, even without a transaction ID. Never pay again. Ask the owner to check the wallet and spending record." },
+  { symptom: "You paid but the page never arrived", advice: "The payment went through but the page did not arrive. It still counts against the limit. Check the transaction ID with the seller." },
+  { symptom: "The service refused the request", advice: "The service stopped before signing. Nothing was sent. Check the rule that blocked the request." },
+];
 
 export const diagnostics = [
   ["Site outside allowlist", "Keep the site blocked unless you independently approve the seller."],

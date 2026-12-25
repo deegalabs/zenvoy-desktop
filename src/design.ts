@@ -1,10 +1,10 @@
 import { icon, mark } from "./icons.ts";
 import { left, policy, requests, screens, segmentSize, spent, zats } from "./mock/model.ts";
 import { sheet } from "./shell.ts";
-import { button, div, h, heading, label, link, meter, more, p, planned, span, tag, tile, title } from "./ui.ts";
+import { button, div, h, heading, label, link, logo, meter, more, p, planned, span, tag, testnet, tile, title } from "./ui.ts";
 
 const colors = [
-  ["Purple", "#BD9AFF"], ["Night", "#0F1115"], ["Panel", "#171A21"], ["Raised", "#21252E"],
+  ["Gold", "#F4B728"], ["Night", "#0F1115"], ["Panel", "#171A21"], ["Raised", "#21252E"],
   ["Outline", "#828B9C"], ["Muted", "#ADB5C4"], ["Copy", "#D1D5DF"], ["Paper", "#F3F4F7"],
 ];
 
@@ -13,13 +13,13 @@ export function brand() {
   art.src = "./brand.svg";
   art.alt = "";
   const hero = div("split brand-hero",
-    div("stack gap-24", h("h1", "logo", mark(130), span("", "zenvoy", span("accent", "402"))),
+    div("stack gap-24", logo(130, "h1"),
       p("Shielded Zcash for agent payments.", "tagline"),
       div("row gap-24", div("tile", mark(32)), div("tile reverse", mark(32, true)),
         h("p", "small muted", "The Z leaves through the only opening.", h("br", ""), "Use the mark alone when space is tight."))),
     art);
   const palette = div("rule palette",
-    div("split", label("01 / Colour"), p("Use purple for actions and progress. Pair status text with a symbol.", "small")),
+    div("split", label("01 / Colour"), p("Use gold for actions and progress. Pair status text with a symbol.", "small")),
     div("grid colors", ...colors.map(([name, hex]) =>
       div("", div("swatch " + name.toLowerCase()), h("b", "", name), div("mono muted small", hex)))));
   const typography = div("grid rule type",
@@ -33,14 +33,14 @@ export function brand() {
   return sheet("brand", hero, palette, typography,
     div("split rule symbols wrap",
       div("row", label("05 / Icons"), icon("approved", 16), icon("clock"), icon("lock", 24)),
-      p("24-unit grid · 2-unit stroke · Inline 16 · Controls 20 · Feature 24 · Emphasis 40", "small muted")));
+      p("24-unit grid · 2-unit stroke · Inline 16 · Controls 18 · Feature 24 · Emphasis 40", "small muted")));
 }
 
 export function components() {
   const pause = button("btn", icon("pause"), "Pause");
   pause.disabled = true;
   pause.setAttribute("aria-describedby", "inactive");
-  const inactive = p("Pause is unavailable in this example. Keyboard focus uses a 3 px Paper ring and a 4 px dark gap.", "small muted");
+  const inactive = p("Pause is unavailable in this example. Keyboard focus uses a 2 px Paper ring and a 4 px dark gap.", "small muted");
   inactive.id = "inactive";
   const actions = div("stack gap-24", div("label kicker", "Actions / default, focus, unavailable"),
     div("row gap-20 wrap", link("setup", "btn primary", "Continue", icon("forward")),
@@ -55,7 +55,7 @@ export function components() {
     div("row wrap", tag("Approved"), tag("Refused"), tag("Pending"), tag("Paused"), tag("Not reachable"),
       tag("Not checked"), planned()), div("rule"),
     div("split wrap", span("tag", icon("network", 16), "Testnet · Test coins"),
-      span("tag solid", icon("warning", 16), "Mainnet · Opt-in · Real funds")),
+      span("tag alert", icon("warning", 16), "Mainnet · Opt-in · Real funds")),
     h("section", "panel stack gap-16",
       div("split", tag("Refused"), span("mono small muted", requests[0].time + " UTC")), heading("Payee mismatch"),
       p("The address from " + policy.site + " differs from the saved pin. Nothing was sent. Confirm the address with the seller independently."),
@@ -63,5 +63,5 @@ export function components() {
     loading, p("Announce progress politely. Reserve alerts for failures that require action.", "small muted"));
   return sheet("components",
     title(screens.components, "Operator examples · Pair each status with text and a symbol. Show the network beside the action.",
-      tag("Testnet"), true), div("grid examples", actions, feedback));
+      testnet(), true), div("grid examples", actions, feedback));
 }

@@ -45,7 +45,7 @@
   --fg: #f3f4f7;
   --copy: #d1d5df;
   --muted: #adb5c4;
-  --accent: #BD9AFF;
+  --accent: #F4B728;
   --ink: #0b0d11;
   --wash: color-mix(in srgb, var(--accent) 6%, transparent);
   --halo: color-mix(in srgb, var(--accent) 34%, transparent);
@@ -74,6 +74,8 @@
 *:before,
 *:after {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #707988 var(--bg);
 }
 :where(h1, h2, h3, h4, p, ul, ol, dl, dd, pre, figure, fieldset) {
   padding: 0;
@@ -141,10 +143,7 @@ svg {
   display: block;
   flex: none;
 }
-.row,
-.split,
-.logo,
-.stack {
+:where(.row, .split, .logo, .stack) {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -180,99 +179,101 @@ svg {
 .push {
   margin-top: auto;
 }
-a {
-  color: inherit;
-  text-decoration: none;
+
+/* Controls are quiet by default. .btn adds an outline and .primary the main fill. */
+:where(button, a, summary),
+:where(button, a, summary) .row {
+  gap: 8px;
 }
-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-}
-:where(a, button, summary):focus-visible {
-  outline: 3px solid var(--fg);
-  outline-offset: 4px;
-  box-shadow: 0 0 0 4px var(--ink);
-}
-.btn,
-.link,
-.tag {
+:where(button, a, summary) {
+  --hover: var(--raised);
+  --pressed: var(--line);
   display: inline-flex;
-  gap: 10px;
   align-items: center;
   justify-content: center;
-  white-space: nowrap;
-}
-.btn {
-  background: transparent;
-  border: 1px solid var(--edge);
+  vertical-align: middle;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
   border-radius: 10px;
-  min-height: 48px;
-  padding: 10px 18px;
+  background: transparent;
   color: var(--fg);
-  font: 600 var(--step-3)/1.5rem var(--sans);
+  font: 600 var(--step-2)/1.25rem var(--sans);
+  white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 }
-.btn.primary {
+:where(button, a, summary) svg:not(.logo svg) {
+  width: 18px;
+  height: 18px;
+}
+.compact,
+:where(.copyable, .panel, .hint, .ledger, .recent, .topics) :is(button, a) {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+.btn {
+  border: 1px solid var(--edge);
+}
+.primary {
+  --hover: #ffca4b;
+  --pressed: #d99b12;
   background: var(--accent);
-  border-color: var(--accent);
+  border-color: transparent;
   color: var(--ink);
 }
-.btn.light {
-  background: var(--fg);
-  border-color: var(--fg);
-  color: var(--ink);
+.link {
+  color: var(--accent);
 }
-.btn:disabled, .btn[aria-disabled="true"] {
-  background: var(--raised);
-  border-color: var(--edge);
+:is(button, a, summary):hover {
+  background: var(--hover);
+}
+:is(button, a, summary):active {
+  background: var(--pressed);
+}
+:is(button, a, summary):is(:disabled, [aria-disabled="true"]) {
+  background: transparent;
+  border-color: var(--line);
   color: var(--muted);
   cursor: default;
 }
-.btn:not(:disabled, [aria-disabled="true"], :focus-visible):hover {
-  box-shadow: inset 0 0 0 2px currentColor;
+:is(a, button, summary):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
 }
-.link {
-  font-weight: 600;
-  min-height: 44px;
-  gap: 7px;
-  color: var(--accent);
+
+/* Passive statuses never use control chrome. */
+.tag, .network {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 8px;
+  white-space: nowrap;
 }
-.link:hover {
-  text-decoration: underline;
-  text-underline-offset: 5px;
+.network {
+  color: var(--copy);
+  font-size: var(--step-2);
+  font-weight: 500;
+}
+.network::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .tag {
-  gap: 7px;
-  border-radius: 6px;
-  border: 1px solid var(--edge);
   font-size: var(--step-1);
   line-height: 1.25rem;
   letter-spacing: 0.035em;
   text-transform: uppercase;
-  padding: 4px 10px;
   font-weight: 500;
 }
-.tag.planned {
-  color: var(--accent);
-  border: 1px dashed currentColor;
-}
 .tag.wait {
-  border-style: dashed;
-  color: var(--copy);
+  color: var(--muted);
 }
-.tag.solid {
-  color: var(--ink);
-  background: var(--fg);
-  border-color: var(--fg);
-}
-.tag.current {
+.tag.planned, .tag.current, .tag.alert {
   color: var(--accent);
-  border-color: currentColor;
-  background: var(--wash);
 }
 .tile {
   width: 48px;
@@ -346,7 +347,7 @@ main,
 .stack > * {
   min-width: 0;
 }
-h1:focus {
+h1[tabindex="-1"]:focus {
   outline: none;
 }
 .wrap {
@@ -385,16 +386,8 @@ h1:focus {
   overflow-wrap: anywhere;
   user-select: all;
 }
-.copy {
-  padding: 4px 10px;
-  min-height: 36px;
-  border: 1px solid var(--edge);
-  border-radius: 8px;
-  color: var(--accent);
-  font: 600 var(--step-2)/1.5rem var(--sans);
-}
-.copy:hover {
-  background: var(--raised);
+.token {
+  white-space: nowrap;
 }
 .copy-feedback {
   grid-column: 1 / -1;
@@ -436,8 +429,6 @@ h1:focus {
   position: absolute;
   left: 20px;
   top: 18px;
-  min-height: 48px;
-  padding: 12px 16px;
   background: var(--ink);
   z-index: 10;
   transform: translateY(-200%);
@@ -453,14 +444,9 @@ h1:focus {
   scroll-margin-block: calc(var(--overlap, 0px) + 12px) 16px;
   scroll-margin-inline: 12px;
 }
-.btn:enabled:active,
-a.btn:active {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 @media (forced-colors: active) {
   :is(button, a, summary):focus-visible {
-    outline: 3px solid Highlight;
+    outline-color: Highlight;
   }
   [aria-current] {
     text-decoration: underline;
@@ -495,57 +481,42 @@ header, dialog {
   display: none;
 }
 .rail-body {
+  --inset: 12px;
   min-height: calc(100vh - 56px);
-  gap: 8px;
+  gap: 4px;
 }
 .rail .logo {
-  margin: 0 10px 48px;
+  margin: 0 var(--inset) 48px;
   font-size: 1.4375rem;
 }
 .rail nav {
-  gap: 6px;
+  gap: 4px;
 }
-.rail .nav-item {
-  position: relative;
-  display: flex;
-  letter-spacing: -.01em;
-  gap: 12px;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 20px 0 14px;
-  border-radius: 10px;
-  font-weight: 500;
+.nav-item {
+  min-height: 40px;
+  justify-content: start;
+  padding-inline: var(--inset);
   color: var(--copy);
 }
-.rail .nav-item:hover {
-  background: var(--panel);
-}
-.rail .nav-item[aria-current] {
-  background: var(--raised);
+:where(.nav-item, .directory a, .topics a)[aria-current] {
+  --hover: color-mix(in srgb, var(--accent) 16%, transparent);
+  --pressed: color-mix(in srgb, var(--accent) 23%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--fg);
-  font-weight: 700;
-  box-shadow: inset 3px 0 var(--accent);
 }
-.rail [aria-current] svg,
+.nav-item[aria-current] {
+  font-weight: 700;
+}
+.nav-item[aria-current] svg,
 .actions b svg {
   color: var(--accent);
 }
-.rail [aria-current]::after {
-  content: "";
-  position: absolute;
-  right: 10px;
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 50%;
-  background: currentColor;
-}
 .rail .label {
-  padding: 0 14px 6px;
+  margin: 0 var(--inset) 8px;
 }
 .rail .railend {
-  margin: 12px 8px 0;
-  padding: 22px 4px 6px;
+  margin: 16px var(--inset) 0;
+  padding-top: 22px;
 }
 .bar,
 .mast {
@@ -564,6 +535,14 @@ header, dialog {
 }
 .actions {
   gap: 24px;
+}
+.actions [aria-disabled="true"] {
+  border-color: transparent;
+}
+.actions b {
+  gap: 8px;
+  font-size: var(--step-2);
+  white-space: nowrap;
 }
 .screen {
   padding: 32px 42px;
@@ -592,9 +571,6 @@ header, dialog {
 .mast .logo {
   font-size: var(--section);
 }
-.picker:hover {
-  background: var(--raised);
-}
 dialog {
   width: min(34rem, calc(100% - 24px));
   max-height: calc(100vh - 32px);
@@ -612,26 +588,17 @@ dialog::backdrop {
 .directory {
   width: min(44rem, calc(100% - 24px));
 }
+.directory h3 {
+  margin: 24px 0 10px;
+}
 .directory nav {
-  margin-top: 24px;
   gap: 8px;
 }
 .directory a {
-  border-radius: 10px;
-  padding: 14px 16px;
-  background: var(--raised);
-  font-weight: 600;
-}
-.directory a:hover,
-.directory [aria-current] {
-  color: var(--accent);
-  box-shadow: inset 0 0 0 1px;
+  justify-content: start;
 }
 
 @media (max-width: 1150px) {
-  .daemon {
-    display: none;
-  }
   .bar,
   .screen,
   .sheet {
@@ -648,13 +615,7 @@ dialog::backdrop {
   .rail {
     padding-inline: 10px;
   }
-  .rail .nav-item {
-    gap: 8px;
-    font-size: var(--step-2);
-    padding-inline: 12px 20px;
-  }
   .service,
-  .actions,
   .bar,
   .mast .row {
     gap: 10px;
@@ -662,8 +623,7 @@ dialog::backdrop {
   .title,
   .top,
   .mast,
-  .mast .row,
-  .bar {
+  .mast .row {
     flex-wrap: wrap;
   }
   .checklist {
@@ -701,8 +661,7 @@ dialog::backdrop {
   }
   .navigation summary {
     display: flex;
-    min-height: 44px;
-    cursor: pointer;
+    padding-inline: 0;
     list-style: none;
   }
   .navigation summary::-webkit-details-marker {
@@ -720,7 +679,6 @@ dialog::backdrop {
   .rail-body {
     min-height: 0;
     padding-top: 10px;
-    gap: 6px;
   }
   .rail-body, .rail nav {
     display: grid;
@@ -736,7 +694,7 @@ dialog::backdrop {
   .row, .split, .meta {
     flex-wrap: wrap;
   }
-  .btn, .link, .tag {
+  button, a, summary, .tag {
     white-space: normal;
     text-align: center;
   }

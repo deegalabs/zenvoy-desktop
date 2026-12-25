@@ -1,40 +1,43 @@
 import { icon } from "./icons.ts";
 import { commands, signalAdvice } from "./mock/commands.ts";
-import { screens, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
-import { button, command, div, h, label, link, logo, more, span, tag } from "./ui.ts";
+import { screens, topics, type Topic, type Screen, type MockService, type ServiceStatus } from "./mock/model.ts";
+import { button, command, div, h, label, link, logo, modal, p, span, testnet } from "./ui.ts";
 
-type Panel = "overview" | "setup" | "policy" | "payments" | "payment" | "denied" | "locked" | "paused" | "timeout";
-type Sheet = Exclude<Screen, Panel>;
+type Sheet = "brand" | "components";
+type Panel = Exclude<Screen, Sheet>;
+
+const previewGroups = [
+  ["App screens", ["overview", "payments", "payment", "policy", "setup"]],
+  ["Problems and pauses", ["denied", "locked", "paused", "timeout"]],
+  ["Design sheets", ["brand", "components"]],
+] as const satisfies readonly [string, readonly Exclude<Screen, Topic>[]][];
 
 function directory(current: Screen) {
-  const dialog = h("dialog", "directory");
-  dialog.setAttribute("aria-labelledby", "directory-title");
-  const title = h("h2", "", "Preview screens");
-  title.id = "directory-title";
-  const close = button("btn", "Close");
-  close.onclick = () => dialog.close();
-  const nav = h("nav", "grid");
-  for (const id of Object.keys(screens) as Screen[]) {
-    const item = link(id, "split", screens[id], icon("chevron", 16));
-    if (id === current) item.setAttribute("aria-current", "page");
-    item.onclick = () => dialog.close();
-    nav.append(item);
+  const dialog = modal("directory", "Preview states");
+  dialog.append(p("Sample screens for review. Not part of the app."));
+  for (const [name, ids] of previewGroups) {
+    const nav = h("nav", "grid");
+    nav.setAttribute("aria-label", name);
+    for (const id of ids) {
+      const item = link(id, "split", screens[id], icon("chevron"));
+      if (id === current) item.setAttribute("aria-current", "page");
+      item.onclick = () => dialog.close();
+      nav.append(item);
+    }
+    dialog.append(h("h3", "label", name), nav);
   }
-  dialog.append(div("split", title, span("tag current", "Mock data"), close), nav);
   return dialog;
 }
 
-function picker(dialog: HTMLDialogElement, docs = false) {
-  const open = docs
-    ? button("nav-item", icon("docs"), "Documentation")
-    : button("tag current picker", "Mock data", icon("down", 16));
+function picker(dialog: HTMLDialogElement) {
+  const open = button("btn compact picker", "Mock data", icon("down"));
   open.setAttribute("aria-haspopup", "dialog");
-  open.setAttribute("aria-label", docs ? "Documentation and preview screens" : "Mock data · Browse screens");
+  open.setAttribute("aria-label", "Mock data · Preview states");
   open.onclick = () => dialog.showModal();
   return open;
 }
 
-function rail(current: Panel, dialog?: HTMLDialogElement) {
+function rail(current: Panel) {
   const nav = h("nav", "stack");
   nav.setAttribute("aria-label", "Operator panel");
   const active = current === "denied" || current === "payment" ? "payments"
@@ -48,11 +51,13 @@ function rail(current: Panel, dialog?: HTMLDialogElement) {
     if (id === active) item.setAttribute("aria-current", current === id ? "page" : "location");
     nav.append(item);
   }
+  const docs = link("docs", "nav-item", icon("docs"), "Documentation");
+  const cli = link("terminal", "nav-item", icon("terminal"), "Operator CLI");
+  if (current === "terminal") cli.setAttribute("aria-current", "page");
+  else if (Object.hasOwn(topics, current)) docs.setAttribute("aria-current", current === "docs" ? "page" : "location");
   const menu = h("details", "navigation",
-    h("summary", "split", logo(), span("row", "Menu", icon("down", 16))),
-    div("stack rail-body", logo(), label("Operator panel"), nav, div("push"),
-      link("terminal", "nav-item", icon("terminal"), "Operator CLI"),
-      dialog ? picker(dialog, true) : link("states", "nav-item", icon("docs"), "Request states"),
+    h("summary", "split", logo(), span("row", "Menu", icon("down"))),
+    div("stack rail-body", logo(), label("Operator panel"), nav, div("push"), cli, docs,
       div("railend rule stack",
         h("p", "small muted", "Desktop preview", h("br", ""), "Sample testnet data"))));
   return h("aside", "rail", menu);
@@ -80,7 +85,7 @@ function serviceActions(current: Panel, session: Session) {
   }
 
   const active = h("b", "row", icon("active"), "Active");
-  const pause = button("btn light", icon("pause"), "Pause spending");
+  const pause = button("btn", icon("pause"), "Pause spending");
   pause.onclick = () => {
     if (session.service.status !== "Active") return;
     pause.focus();
@@ -111,8 +116,7 @@ function serviceActions(current: Panel, session: Session) {
 
 function serviceBar(current: Panel, session: Session, dialog?: HTMLDialogElement) {
   return h("header", "bar split",
-    div("row service", tag("Testnet"), dialog ? picker(dialog) : span("tag current", "Mock data"),
-      span("small muted daemon", "Local service  /  ", span("mono paper", "zenvoyd"))),
+    div("row service", testnet(), dialog ? picker(dialog) : span("small muted", "Mock data")),
     serviceActions(current, session));
 }
 
@@ -122,9 +126,13 @@ export function panel(current: Panel, session: Session, ...children: Node[]) {
   if (!["setup", "locked", "paused", "timeout"].includes(current)) {
     watchStatus(session, status => {
       if (status === "Pause not confirmed") {
-        content.prepend(div("command warning", icon("warning"),
-          "The daemon may still be spending. " + signalAdvice,
-          command(commands.signal)));
+        const warning = div("command warning", icon("warning"), "The service may still be spending. ");
+        if (content.textContent.includes(commands.signal)) {
+          warning.append("Use the running service signal below.");
+        } else {
+          warning.append(signalAdvice, command(commands.signal));
+        }
+        content.prepend(warning);
       }
     });
   }
@@ -134,24 +142,19 @@ export function panel(current: Panel, session: Session, ...children: Node[]) {
     event.preventDefault();
     main.querySelector("h1")?.focus();
   };
-  const view = div("window", skip, rail(current, dialog), main);
+  const view = div("window", skip, rail(current), main);
   if (dialog) view.append(dialog);
   return view;
 }
 
 export function sheet(current: Sheet, ...children: Node[]) {
   const dialog = directory(current);
-  const section = {
-    states: "Operator panel", agent: "Agent API", terminal: "Operator CLI",
-    brand: "Design system", components: "Design system",
-  }[current];
   const home = link("overview", "", logo(34));
   home.setAttribute("aria-label", "Zenvoy402 overview");
   const tools = div("row", picker(dialog));
-  if (current !== "components") tools.prepend(tag("Testnet"));
-  if (current === "agent") tools.append(more("setup", "Operator guide"));
+  if (current !== "components") tools.prepend(testnet());
   if (current === "brand") tools.append(label("01  /  Foundations"));
   if (current === "components") tools.append(label("02  /  Components"));
-  const mast = h("header", "mast", div("row", home, label("/  " + section)), tools);
+  const mast = h("header", "mast", div("row", home, label("/  Design system")), tools);
   return h("main", "sheet " + current, mast, ...children, dialog);
 }

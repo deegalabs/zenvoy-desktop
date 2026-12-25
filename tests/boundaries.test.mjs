@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -75,4 +76,33 @@ test("the Tauri CLI and crate are pinned to the same 2.11 minor", () => {
   const cli = JSON.parse(read("package.json")).devDependencies["@tauri-apps/cli"];
   assert.match(cli, /^2\.11\.\d+$/);
   assert.match(read("src-tauri/Cargo.toml"), /^tauri = "=2\.11\.6"$/m);
+});
+
+test("the accent, artwork and design sheet use brand gold without legacy purple", () => {
+  for (const file of sources("src")) {
+    assert.doesNotMatch(read(file), /purple|#(?:bd|b5)9aff|(?:189|181)[,\s]+154[,\s]+255/i, file);
+  }
+  assert.match(read("src/styles.css"), /--accent:\s*#F4B728;/i);
+  assert.match(read("src/brand.svg"), /#F4B728/i);
+  assert.match(read("src/sheets.css"), /\.swatch\.gold/);
+});
+
+test("both native icons match the reviewed gold PNG", () => {
+  const png = readFileSync("src-tauri/icons/icon.png");
+  const ico = readFileSync("src-tauri/icons/icon.ico");
+  assert.equal(createHash("sha256").update(png).digest("hex"),
+    "fef44eb174f2c11a4930c9b90f2849606c4fe1daa405de32a3f2ecacf97c04b6");
+  assert.equal(ico.readUInt16LE(4), 1);
+  assert.deepEqual(ico.subarray(ico.readUInt32LE(18)), png);
+});
+
+test("terminal previews have no process, shell, native invocation or external launch API", () => {
+  const native = /\b(?:__TAURI\w*|invoke|child_process|exec(?:File)?(?:Sync)?|execute|spawn(?:Sync)?|openUrl|openPath|openExternal)\b/i;
+  const launch = /\b(?:Command|shell)\s*\.\s*(?:create|open|sidecar)\b|\b(?:eval|prompt|open|Function)\s*\(/;
+  for (const file of sources("src")) {
+    if (!file.endsWith(".ts")) continue;
+    const source = read(file);
+    assert.doesNotMatch(source, native, file);
+    assert.doesNotMatch(source, launch, file);
+  }
 });

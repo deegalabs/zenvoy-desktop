@@ -7,7 +7,7 @@ import {
 import { exampleResponse } from "./mock/states.ts";
 import { panel, watchStatus, type Session } from "./shell.ts";
 import {
-  address, command, copyable, div, h, heading, label, link, meta, meter, more, p, span, table,
+  address, button, command, commandText, copyable, div, h, heading, label, link, meta, meter, modal, more, p, span, table,
   tag, tile, title, track, wire,
 } from "./ui.ts";
 
@@ -20,14 +20,14 @@ function requestLedger() {
   return table("Recent requests", ["Time · UTC", "Site", "Requested", "Decision", "Details"],
     requests.map(({ time, amount, decision, details }) => [
       span("mono small", time), policy.site, span("mono small", zats(amount)), tag(decision),
-      details ? link(details, "", details === "denied" ? "View refusal" : "View payment", icon("chevron", 16))
+      details ? link(details, "link", details === "denied" ? "View refusal" : "View payment", icon("chevron"))
         : span("small muted", "Delivered"),
     ]));
 }
 
 export function payments(session: Session) {
   return panel("payments", session,
-    title(screens.payments, "Agent requests and guard decisions on testnet.", more("states", "Request states")),
+    title(screens.payments, "Agent requests and guard decisions on testnet.", more("states", "When something goes wrong")),
     requestLedger());
 }
 
@@ -36,9 +36,9 @@ export function overview(session: Session) {
   watchStatus(session, status => {
     description.textContent = {
       Active: "New requests can be paid if every policy check passes.",
-      "Pause requested": "Waiting for the daemon to confirm the pause.",
-      "Pause not confirmed": "The daemon may still be spending. Review the pause instructions.",
-      Paused: "The daemon refuses new payments. Approved payments can still complete.",
+      "Pause requested": "Waiting for the service to confirm the pause.",
+      "Pause not confirmed": "The service may still be spending. Review the pause instructions.",
+      Paused: "The service refuses new payments. Approved payments can still complete.",
     }[status];
   });
   const budget = h("section", "panel stack budget",
@@ -56,22 +56,23 @@ export function overview(session: Session) {
     hint("refused", "Payment refused · Payee mismatch",
       "The address from " + policy.site + " differs from the pin. Nothing was sent.",
       link("denied", "btn", "Review", icon("forward"))),
-    div("split recent", heading("Recent requests"), more("states", "Request states")),
+    div("split recent", heading("Recent requests"), more("states", "When something goes wrong")),
     requestLedger(), p("Pause blocks new requests. Approved payments can still complete. Resume in the operator terminal.", "small muted"));
 }
 
 export function setup(session: Session) {
   const instructions = h("section", "panel",
-    h("h2", "label kicker", "Setup instructions"),
-    div("steps", ...setupSteps.map(([name, detail], i) => track(String(i + 1), name, detail))));
+    h("h2", "label kicker", "Setup checklist"),
+    h("ol", "steps", ...setupSteps.map(({ name }, i) =>
+      h("li", "track", span("num", String(i + 1)), h("b", "", name)))));
   const example = h("section", "panel stack gap-20 example",
     tile("policy"), heading("Choose who can be paid"),
-    p("Start with one allowlisted site. Ask the seller for the shielded address through a separate channel before you save the pin."),
+    p("Ask the seller for the full shielded address through a separate channel. Save it as the pin for the site. Use native Linux with separate agent and service accounts. WSL is outside the isolation claim."),
     div("small", meta("Example site", policy.site), meta("Maximum per call", zats(policy.perCall)),
-      meta("Rolling 24-hour cap", zats(policy.daily))),
-    div("push", link("terminal", "btn primary", icon("terminal"), "Review operator commands")));
+      meta("Rolling 24-hour cap", zats(policy.daily)), meta("Fee ceiling", zats(policy.feeCeiling))),
+    div("push", link("first-payment", "btn primary", icon("docs"), "Open setup guide")));
   return panel("setup", session,
-    title(screens.setup, "Start with test coins. Complete each step in the operator terminal.", more("terminal", "Open setup guide")),
+    title(screens.setup, "Use this checklist on testnet. The setup guide includes the commands.", more("docs", "What Zenvoy402 does")),
     div("grid instructions", instructions, example),
     hint("lock", "Keep secrets in the terminal",
       "The panel never asks for your passphrase or recovery words. Only the operator can set wallet rules."));
@@ -83,9 +84,9 @@ function rule(name: string, value: string) {
 
 export function policyChecks(session: Session) {
   return panel("policy", session,
-    title(screens.policy, "Edit the service’s policy.toml, then check it in the terminal.", tag("Read only")),
+    title(screens.policy, "Stop the service. Edit, check and accept policy.toml in the terminal.", tag("Read only")),
     h("section", "panel",
-      div("split", heading("Running policy"), more("terminal", "Operator commands")),
+      div("split", heading("Running policy"), more("terminal", "All commands")),
       div("grid rules", rule("Allowed site", policy.site), rule("Per-call cap", zats(policy.perCall)),
         rule("Rolling 24 hours", zats(policy.daily)), rule("Fee ceiling", zats(policy.feeCeiling))),
       div("rule row pin", icon("pin", 24), address("Full testnet pin")),
@@ -105,7 +106,7 @@ function paymentRecord(row: typeof requests[number]) {
     div("small", address("Pinned payee · " + policy.site),
       meta("Network", "Zcash testnet"), meta("Fee ceiling", zats(policy.feeCeiling)),
       meta("Counted against budget", zats(budgetCharge(row)))),
-    p("The daemon followed the operator’s policy. The panel can neither approve nor refund payments."),
+    p("The service followed the operator’s policy. The panel can neither approve nor refund payments."),
     div("push", more("agent", "See what the agent receives")));
 }
 
@@ -135,7 +136,7 @@ export function decision(screen: "payment" | "denied", session: Session) {
       meta("Requested", zats(row.amount)), meta("Paid", zats(paid ? row.amount : 0))),
     div("push", more("payments", "All payments")));
   return panel(screen, session,
-    div("split breadcrumb", link("overview", "link", icon("back", 16), "Overview"),
+    div("split breadcrumb", link("overview", "link", icon("back"), "Overview"),
       span("mono small muted", row.time + " UTC  /  " + policy.site)),
     summary, div("grid record", history, paid ? paymentRecord(row) : refusalAdvice()));
 }
@@ -145,13 +146,31 @@ function indicator(symbol: Icon) {
 }
 
 export function unreachable(session: Session) {
+  const dialog = modal("terminal-preview", "Terminal preview");
+  const terminal = div("console");
+  const notice = p("Preview. The app would open your terminal with this command typed. You check it, press Enter and type any password there. The app never sees it.");
+  notice.id = "terminal-notice";
+  dialog.setAttribute("aria-describedby", notice.id);
+  dialog.append(terminal, notice);
+
+  function example(condition: string, text: string) {
+    const open = button("btn primary", icon("terminal"), "Open in terminal");
+    open.setAttribute("aria-haspopup", "dialog");
+    open.onclick = () => {
+      terminal.replaceChildren(commandText(text));
+      // Native dialog dismissal restores the element focused at showModal().
+      open.focus();
+      dialog.showModal();
+    };
+    return div("panel stack gap-8", h("b", "", condition), copyable(commandText(text), "command", open));
+  }
+
   return panel("locked", session, h("section", "context",
     indicator("unknown"), div("label accent", "Local service  /  Testnet"), h("h1", "", screens.locked),
     p("The service may be stopped, locked or not configured. Check the cause on the service host.", "lead"),
-    div("panel stack gap-16", div("split", label("Terminal only"), icon("terminal", 24)),
-      div("command", "If the testnet service is locked", command(commands.unlock)),
-      div("command", "If the foreground daemon is stopped", command(commands.run)),
-      div("command", "If the wallet is not configured", command(commands.init)))));
+    example("If the testnet service is locked", commands.unlock),
+    example("If the foreground service is stopped", commands.run),
+    example("If the wallet is not configured", commands.init)), dialog);
 }
 
 export function paused(screen: "paused" | "timeout", session: Session) {
@@ -166,8 +185,8 @@ export function paused(screen: "paused" | "timeout", session: Session) {
       Active: [timeoutExample ? screens.timeout : "Spending active", timeoutExample
         ? "Choose Pause spending to simulate a request that receives no confirmation."
         : "No pause has been requested. Choose Pause spending to request a pause.", "active"],
-      "Pause requested": [status, "Waiting for the daemon to confirm the pause.", "clock"],
-      "Pause not confirmed": [status, `No confirmation after ${pauseTimeout / 1000} seconds. The daemon may still be spending.`, "warning"],
+      "Pause requested": [status, "Waiting for the service to confirm the pause.", "clock"],
+      "Pause not confirmed": [status, `No confirmation after ${pauseTimeout / 1000} seconds. The service may still be spending.`, "warning"],
       Paused: ["Spending paused", "New payments are blocked. Payments approved before the pause can still complete.", "paused"],
     } as const satisfies Record<typeof status, readonly [string, string, Icon]>;
     const [name, detail, glyph] = messages[status];
@@ -177,7 +196,7 @@ export function paused(screen: "paused" | "timeout", session: Session) {
     if (status === "Pause not confirmed") {
       instructions.append(div("panel stack gap-16",
         heading("Pause on the service host"),
-        p(signalAdvice + " Replace the PID placeholder with the running daemon’s process ID."),
+        p(signalAdvice),
         div("command", label("Terminal only"), command(commands.signal))));
     } else if (status === "Paused") {
       context.textContent = session.service.reason + "  /  Testnet";
@@ -188,5 +207,5 @@ export function paused(screen: "paused" | "timeout", session: Session) {
   });
   return panel(screen, session, h("section", "context",
     symbol, context, headingText, description, instructions,
-    div("row gap-24 wrap", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "Operator commands"))));
+    div("row gap-24 wrap", link("overview", "btn primary", icon("refresh"), "Check status"), more("terminal", "All commands"))));
 }

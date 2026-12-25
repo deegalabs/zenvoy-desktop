@@ -4,7 +4,10 @@ import { render } from "./screens.ts";
 const service = new MockService();
 const app = document.getElementById("app")!;
 const announcements = document.getElementById("service-status")!;
-const narrow = window.matchMedia("(max-width: 48rem)");
+const menus = [
+  [".navigation", window.matchMedia("(max-width: 48rem)")],
+  [".topics", window.matchMedia("(max-width: 72rem)")],
+] as const;
 const headerSize = new ResizeObserver(([entry]) => {
   app.style.setProperty("--header-height", entry.target.getBoundingClientRect().height + "px");
 });
@@ -30,8 +33,9 @@ function showScreen(navigated = false) {
   headerSize.disconnect();
   app.replaceChildren(render(screen, { service, signal: view.signal }));
   headerSize.observe(app.querySelector("header")!, { box: "border-box" });
-  const menu = app.querySelector<HTMLDetailsElement>(".navigation");
-  if (menu) {
+  for (const [selector, narrow] of menus) {
+    const menu = app.querySelector<HTMLDetailsElement>(selector);
+    if (!menu) continue;
     const adaptMenu = () => {
       const summary = menu.querySelector("summary")!;
       if (narrow.matches && menu.contains(document.activeElement)) summary.focus();
@@ -50,4 +54,4 @@ function showScreen(navigated = false) {
 }
 
 window.addEventListener("hashchange", () => showScreen(true));
-showScreen();
+showScreen(Boolean(location.hash));

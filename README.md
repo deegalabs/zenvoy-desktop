@@ -1,17 +1,21 @@
 # Zenvoy402 desktop preview
 
-A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can ask a local daemon to pay an HTTP 402 challenge with shielded Zcash. The operator controls the spending key and policy.
+A Tauri 2 mock of the operator panel for Zenvoy402. In the product, an agent can ask a local service to pay an HTTP 402 challenge with shielded Zcash. The operator controls the spending key and policy.
 
 **Status: offline mock, sample data only. The native app has never been compiled.** What was checked is the frontend: its tests, its type check, its build and a manual pass in Firefox ([BUILD-NOTES.md](BUILD-NOTES.md)).
 
-This preview runs entirely on sample testnet data. It never contacts a daemon, reads a wallet, executes a command or moves funds. It has no credential prompt. The request URL, address, policy hash, ledger, balances, service states and terminal examples are fixtures.
+This preview runs entirely on sample testnet data. It never contacts a service, reads a wallet, executes a command or moves funds. It has no credential prompt. The request URL, address, policy hash, ledger, balances, service states and terminal examples are fixtures.
 
-The pause button, payment history and policy view are a mock of a planned operator channel. The daemon does not yet provide this channel.
+The Zenvoy402 wordmark, artwork and app icons use brand gold (`#F4B728`), replacing the earlier purple accent.
+
+The pause button, payment history and policy view are a mock of a planned operator channel. The service does not yet provide this channel.
 
 ## Explore the mock
 
 - Start at **Overview**. Open **Payments** for the full list or choose **View refusal** or **View payment** in Recent requests. **Policy & checks** shows the running policy fixture and its hash.
-- Use **Mock data** to browse all 14 screens, including the agent response, operator command reference and design sheets. **Not reachable** has a static badge, terminal references with Copy buttons, and navigation links.
+- Open **Documentation** for a sample purchase, first setup, spending rules, agent requests, troubleshooting and the command reference. In narrow windows, expand **Documentation topics**.
+- Use **Mock data** to open **Preview states** for sample screens, problems, pauses and design sheets. **Not reachable** has a static badge.
+- On **Not reachable**, **Open in terminal** simulates a terminal with the command typed but never run, and **Copy** copies the command. Opening a real terminal would require its own security review.
 - **Pause spending** shows **Pause requested** for 1.5 seconds before the simulated confirmation. For a request that times out after 5 seconds, open **Pause timeout example** from the screen directory, then choose **Pause spending**. The result persists across navigation for the session.
 - **Menu** opens the navigation in narrow windows. First run, deployment checks and **Controls and feedback** are reference screens.
 
@@ -50,6 +54,10 @@ See [BUILD-NOTES.md](BUILD-NOTES.md) for the board changes, audit findings and v
 ## Contributing and security
 
 The commit rules, the pull request checklist and how AI use is disclosed: [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability: [SECURITY.md](SECURITY.md).
+
+## Updates
+
+News about Zenvoy402: [@Zenvoy402 on X](https://x.com/Zenvoy402).
 
 ## License
 

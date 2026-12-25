@@ -26,17 +26,6 @@
 .ledger th {
   height: 38px;
 }
-.ledger a {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--fg);
-}
-.ledger a:hover {
-  text-decoration: underline;
-}
 .ledger :is(td, th):last-child {
   text-align: right;
   padding-right: 0;
@@ -113,6 +102,9 @@
   align-items: flex-start;
   gap: 16px;
   position: relative;
+}
+.steps .track {
+  align-items: center;
 }
 .steps .track:not(:last-child) {
   padding-bottom: 20px;
@@ -198,6 +190,10 @@
   color: var(--ink);
   border-color: var(--accent);
 }
+.denied .num {
+  background: var(--fg);
+  border-color: var(--fg);
+}
 .denied .track p {
   font-family: var(--mono);
 }
@@ -255,6 +251,44 @@
   color: var(--accent);
   font-size: var(--step-3);
 }
+.locked .context {
+  margin-top: 0;
+  gap: 12px;
+}
+.locked .indicator svg:first-child {
+  width: 96px;
+  height: 96px;
+}
+.locked .panel {
+  padding: 18px;
+  margin: 0;
+}
+.locked .copyable {
+  grid-template-columns: auto 1fr;
+  justify-items: start;
+}
+.locked .copyable code {
+  grid-column: 1 / -1;
+  margin-bottom: 12px;
+}
+.locked .copy-feedback {
+  text-align: left;
+}
+.terminal-preview .console {
+  padding: 16px;
+  margin-block: 20px;
+  overflow-wrap: anywhere;
+}
+.terminal-preview code::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: var(--accent);
+}
+
 @media (max-width: 1100px) {
   .balances {
     grid-template-columns: 1.4fr 1fr;
@@ -280,15 +314,11 @@
   :is(.overview, .payments) .ledger :is(th, td):not(:last-child) {
     padding-right: 8px;
   }
+  :is(.overview, .payments) .ledger td .mono {
+    white-space: nowrap;
+  }
   :is(.overview, .payments) .ledger th {
     letter-spacing: .02em;
-  }
-  :is(.overview, .payments) .ledger a {
-    gap: 4px;
-  }
-  :is(.overview, .payments) .ledger .tag {
-    padding-inline: 6px;
-    gap: 4px;
   }
   .balances {
     grid-template-columns: 1fr;
